@@ -1,4 +1,4 @@
-"""Local CLI for vault operations. Default process entry still runs the MCP server."""
+"""AI Remote Connections process entry: stdio MCP server, or vault CLI subcommands."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ import sys
 from getpass import getpass
 
 from linux_mcp_manager import MCP_SERVER_ID, PRODUCT_NAME
-from linux_mcp_manager.audit import record_event
-from linux_mcp_manager.vault import Vault, VaultError
+from linux_mcp_manager.libs.audit import record_event
+from linux_mcp_manager.libs.vault import Vault, VaultError
 
 
-def main(argv: list[str] | None = None) -> int:
+def run_cli(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog=MCP_SERVER_ID,
         description=f"{PRODUCT_NAME}. No arguments: start the stdio MCP server. Subcommands manage the local vault.",
@@ -77,3 +77,15 @@ def _add(vault: Vault, args: argparse.Namespace) -> int:
     )
     print(json.dumps(public, ensure_ascii=False, indent=2))
     return 0
+
+
+def main() -> None:
+    if len(sys.argv) > 1:
+        raise SystemExit(run_cli(sys.argv[1:]))
+    from linux_mcp_manager.libs.server import run
+
+    run()
+
+
+if __name__ == "__main__":
+    main()

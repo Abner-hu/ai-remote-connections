@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from linux_mcp_manager.plugins.base import ProtocolError
-from linux_mcp_manager.plugins.registry import (
+from linux_mcp_manager.libs.plugin.base import ProtocolError
+from linux_mcp_manager.libs.plugin.registry import (
     available_plugins,
     iter_enabled,
     list_plugin_states,
@@ -15,12 +15,12 @@ from linux_mcp_manager.plugins.registry import (
 )
 from linux_mcp_manager.plugins.ssh import SshPlugin
 from linux_mcp_manager.plugins.telnet import TelnetPlugin, probe_connection
-from linux_mcp_manager.server import create_server
-from linux_mcp_manager.vault import Vault, VaultError
+from linux_mcp_manager.libs.server import create_server
+from linux_mcp_manager.libs.vault import Vault, VaultError
 
 
 def test_list_plugin_states_does_not_load_impl(monkeypatch, isolated_vault):
-    from linux_mcp_manager.plugins import registry
+    from linux_mcp_manager.libs.plugin import registry
 
     def _fail(spec):
         raise AssertionError(f"should not load {spec}")
@@ -40,7 +40,16 @@ def test_registry_source_does_not_import_mcp_or_paramiko():
     assert "importlib.import_module" in text
     assert "from linux_mcp_manager.plugins.ssh" not in text
     assert "from linux_mcp_manager.plugins.telnet" not in text
-    assert "from linux_mcp_manager.plugins.host" not in text
+    assert "from linux_mcp_manager.libs.plugin.host" not in text
+
+
+def test_plugins_package_only_contains_protocol_impls():
+    from pathlib import Path
+
+    import linux_mcp_manager.plugins as pkg
+
+    names = {path.name for path in Path(pkg.__file__).resolve().parent.glob("*.py")}
+    assert names == {"__init__.py", "ssh.py", "telnet.py"}
 
 
 def test_builtin_plugins_include_ssh_and_telnet():

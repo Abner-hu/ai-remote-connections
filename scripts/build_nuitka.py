@@ -17,7 +17,7 @@ ICON_DIR = ROOT / "icon"
 
 TARGETS = {
     "mcp": {
-        "entry": SRC / "linux_mcp_manager" / "__main__.py",
+        "entry": SRC / "linux_mcp_manager" / "remote-connections.py",
         "filename": "remote-connections.exe",
         "console": "force",
         "icon": ICON_DIR / "mcp.png",
@@ -37,7 +37,7 @@ TARGETS = {
         "nofollow": ["pytest", "nuitka", "pygments", "tkinter", "IPython", "PySide6", "PyQt6"],
     },
     "credentials": {
-        "entry": SRC / "linux_mcp_manager" / "gui_launch.py",
+        "entry": SRC / "linux_mcp_manager" / "authentication.py",
         "filename": "authentication.exe",
         "console": "disable",
         "icon": ICON_DIR / "secure.png",

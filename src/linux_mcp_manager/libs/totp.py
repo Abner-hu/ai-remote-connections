@@ -12,9 +12,9 @@ import time
 from typing import Any
 from urllib.parse import quote
 
-from linux_mcp_manager.audit import record_event
+from linux_mcp_manager.libs.audit import record_event
 from linux_mcp_manager import PRODUCT_NAME
-from linux_mcp_manager.paths import totp_secret_path
+from linux_mcp_manager.libs.paths import totp_secret_path
 
 PERIOD_SECONDS = 30
 CODE_DIGITS = 6

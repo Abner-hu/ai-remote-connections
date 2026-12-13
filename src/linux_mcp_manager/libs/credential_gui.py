@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 from linux_mcp_manager import GUI_NAME, PRODUCT_NAME
-from linux_mcp_manager.ai_auth import (
+from linux_mcp_manager.libs.ai_auth import (
     GRANT_MULTI,
     GRANT_ONCE,
     KIND_GRANT_AND_TOTP,
@@ -45,8 +45,8 @@ from linux_mcp_manager.ai_auth import (
     write_gui_lock,
     write_reply,
 )
-from linux_mcp_manager.audit import record_event
-from linux_mcp_manager.credential_ops import (
+from linux_mcp_manager.libs.audit import record_event
+from linux_mcp_manager.libs.credential_ops import (
     KEY_TABLE_HEADERS,
     PASSWORD_TABLE_HEADERS,
     key_table_rows,
@@ -54,10 +54,10 @@ from linux_mcp_manager.credential_ops import (
     public_summary,
     save_credential,
 )
-from linux_mcp_manager.gui_launch import dismiss_onefile_splash
-from linux_mcp_manager.paths import gui_crash_log_path
-from linux_mcp_manager.plugins.registry import list_plugin_states, set_plugin_enabled
-from linux_mcp_manager.totp import (
+from linux_mcp_manager.authentication import dismiss_onefile_splash
+from linux_mcp_manager.libs.paths import gui_crash_log_path
+from linux_mcp_manager.libs.plugin.registry import list_plugin_states, set_plugin_enabled
+from linux_mcp_manager.libs.totp import (
     InvalidTotp,
     begin_enroll,
     confirm_enroll,
@@ -65,9 +65,9 @@ from linux_mcp_manager.totp import (
     qr_matrix,
     verify_totp,
 )
-from linux_mcp_manager.vault import Vault, VaultError
+from linux_mcp_manager.libs.vault import Vault, VaultError
 
-log = logging.getLogger("linux_mcp_manager.credential_gui")
+log = logging.getLogger("linux_mcp_manager.libs.credential_gui")
 
 NAME_ROLE = Qt.ItemDataRole.UserRole
 GRANT_HEADERS = ("凭据", "授权", "更新时间", "操作")

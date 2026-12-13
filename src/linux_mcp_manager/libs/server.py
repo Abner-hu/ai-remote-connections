@@ -10,9 +10,9 @@ from mcp.server import MCPServer
 from mcp_types import ToolAnnotations
 
 from linux_mcp_manager import GUI_EXE_NAME, GUI_NAME, MCP_SERVER_ID, PRODUCT_NAME, __version__
-from linux_mcp_manager.plugins.host import get_vault, raise_tool
-from linux_mcp_manager.plugins.registry import iter_enabled, list_plugin_states, set_plugin_enabled
-from linux_mcp_manager.totp import CODE_DIGITS, PERIOD_SECONDS, is_enrolled
+from linux_mcp_manager.libs.plugin.host import get_vault, raise_tool
+from linux_mcp_manager.libs.plugin.registry import iter_enabled, list_plugin_states, set_plugin_enabled
+from linux_mcp_manager.libs.totp import CODE_DIGITS, PERIOD_SECONDS, is_enrolled
 
 log = logging.getLogger("linux_mcp_manager")
 

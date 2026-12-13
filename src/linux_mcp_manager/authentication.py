@@ -43,7 +43,7 @@ def _native_error(title: str, message: str) -> None:
 
 def main() -> None:
     try:
-        from linux_mcp_manager.credential_gui import main as gui_main
+        from linux_mcp_manager.libs.credential_gui import main as gui_main
 
         dismiss_onefile_splash()
         gui_main()
@@ -52,7 +52,7 @@ def main() -> None:
     except Exception as extra:  # noqa: BLE001
         text = f"{type(extra).__name__}: {extra}\n\n{traceback.format_exc()}"
         try:
-            from linux_mcp_manager.paths import gui_crash_log_path
+            from linux_mcp_manager.libs.paths import gui_crash_log_path
 
             path = gui_crash_log_path()
             path.parent.mkdir(parents=True, exist_ok=True)

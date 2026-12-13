@@ -32,6 +32,8 @@ Run as an MCP stdio server (the host should launch this; it waits on stdin):
 python -m linux_mcp_manager
 ```
 
+Package layout: `remote-connections.py` and `authentication.py` are the process entries. Everything else is under `libs/` (plugin framework in `libs/plugin/`). `plugins/` holds only protocol implementations (SSH, Telnet).
+
 ## Credential vault
 
 Secrets are **not** stored in this repo, in `mcp.json`, or in Codex `config.toml`. The on-disk vault folder stays `%APPDATA%\linux-mcp-manager\` so existing credentials keep working.
@@ -65,7 +67,7 @@ $env:LINUX_MCP_DATA_DIR = "C:\Users\<you>\AppData\Local\Temp\linux-mcp-dev"
 
 ```powershell
 pip install -e ".[gui]"
-python -m linux_mcp_manager.credential_gui
+python -m linux_mcp_manager.authentication
 ```
 
 After Nuitka, **double-click** `dist\authentication.exe`. A splash may appear while the onefile build unpacks; it is closed as soon as the TOTP or main window is ready so only that window stays. If startup fails, a message box is shown and a log is written to `%APPDATA%\linux-mcp-manager\gui-crash.log` (no secrets).

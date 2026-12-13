@@ -43,7 +43,7 @@ def looks_like_private_key(text: str) -> bool:
 
 def public_credential(record: Mapping[str, Any]) -> dict[str, Any]:
     """Return metadata only. Secret fields are omitted, never masked-in-place copies of values."""
-    from linux_mcp_manager.endpoint import display_url, notes_text
+    from linux_mcp_manager.libs.endpoint import display_url, notes_text
 
     return {
         "name": record.get("name"),

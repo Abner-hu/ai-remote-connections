@@ -25,9 +25,9 @@ dev = ["pytest>=8", "PySide6-Essentials>=6.6"]
 
 [project.scripts]
 remote-connections = "linux_mcp_manager.__main__:main"
-authentication = "linux_mcp_manager.credential_gui:main"
+authentication = "linux_mcp_manager.authentication:main"
 linux-mcp-manager = "linux_mcp_manager.__main__:main"
-linux-mcp-credentials = "linux_mcp_manager.credential_gui:main"
+linux-mcp-credentials = "linux_mcp_manager.authentication:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

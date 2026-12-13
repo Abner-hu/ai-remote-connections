@@ -5,10 +5,10 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from linux_mcp_manager.endpoint import display_url, notes_text, resolve_endpoint
-from linux_mcp_manager.vault import Vault, VaultError
+from linux_mcp_manager.libs.endpoint import display_url, notes_text, resolve_endpoint
+from linux_mcp_manager.libs.vault import Vault, VaultError
 
-log = logging.getLogger("linux_mcp_manager.credential_ops")
+log = logging.getLogger("linux_mcp_manager.libs.credential_ops")
 
 SECRET_MASK = "••••••••"
 

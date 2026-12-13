@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from linux_mcp_manager.plugins.base import ProtocolPlugin
+from linux_mcp_manager.libs.plugin.base import ProtocolPlugin
 
 
 class SshPlugin(ProtocolPlugin):
@@ -20,8 +20,8 @@ class SshPlugin(ProtocolPlugin):
     def register_mcp_tools(self, mcp: Any) -> None:
         from mcp_types import ToolAnnotations
 
-        from linux_mcp_manager.plugins.host import gated_record, raise_tool
-        from linux_mcp_manager.ssh_ops import (
+        from linux_mcp_manager.libs.plugin.host import gated_record, raise_tool
+        from linux_mcp_manager.libs.ssh_ops import (
             disk_usage,
             list_processes,
             list_services,

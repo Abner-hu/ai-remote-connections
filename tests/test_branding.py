@@ -10,7 +10,7 @@ from linux_mcp_manager import (
     MCP_SERVER_ID,
     PRODUCT_NAME,
 )
-from linux_mcp_manager.server import INSTRUCTIONS, create_server
+from linux_mcp_manager.libs.server import INSTRUCTIONS, create_server
 
 ROOT = Path(__file__).resolve().parents[1]
 

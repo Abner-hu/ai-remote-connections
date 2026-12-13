@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from linux_mcp_manager.key_store import reset_key_store_cache
-from linux_mcp_manager.totp import reset_totp_cache
+from linux_mcp_manager.libs.key_store import reset_key_store_cache
+from linux_mcp_manager.libs.totp import reset_totp_cache
 
 
 @pytest.fixture(autouse=True)

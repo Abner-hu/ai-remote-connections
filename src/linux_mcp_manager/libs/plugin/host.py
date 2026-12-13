@@ -7,11 +7,11 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from linux_mcp_manager.ai_auth import authorize
-from linux_mcp_manager.plugins.base import ProtocolError
-from linux_mcp_manager.ssh_ops import SshError
-from linux_mcp_manager.totp import InvalidTotp
-from linux_mcp_manager.vault import Vault, VaultError
+from linux_mcp_manager.libs.ai_auth import authorize
+from linux_mcp_manager.libs.plugin.base import ProtocolError
+from linux_mcp_manager.libs.ssh_ops import SshError
+from linux_mcp_manager.libs.totp import InvalidTotp
+from linux_mcp_manager.libs.vault import Vault, VaultError
 
 log = logging.getLogger("linux_mcp_manager")
 

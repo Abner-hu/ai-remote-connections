@@ -26,6 +26,8 @@ def test_targets_use_icon_folder_pngs():
     assert cred_icon.is_file()
     assert mod.TARGETS["mcp"]["filename"] == "remote-connections.exe"
     assert mod.TARGETS["credentials"]["filename"] == "authentication.exe"
+    assert mod.TARGETS["mcp"]["entry"].name == "remote-connections.py"
+    assert mod.TARGETS["credentials"]["entry"].name == "authentication.py"
 
 
 def test_png_wraps_as_ico_and_preserves_png():
@@ -61,7 +63,7 @@ def test_missing_png_rejected():
 def test_dismiss_onefile_splash_deletes_feedback_file(tmp_path, monkeypatch):
     import tempfile
 
-    from linux_mcp_manager.gui_launch import dismiss_onefile_splash
+    from linux_mcp_manager.authentication import dismiss_onefile_splash
 
     monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("NUITKA_ONEFILE_PARENT", "4242")
@@ -75,7 +77,7 @@ def test_dismiss_onefile_splash_deletes_feedback_file(tmp_path, monkeypatch):
 def test_dismiss_onefile_splash_noop_without_parent(tmp_path, monkeypatch):
     import tempfile
 
-    from linux_mcp_manager.gui_launch import dismiss_onefile_splash
+    from linux_mcp_manager.authentication import dismiss_onefile_splash
 
     monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.delenv("NUITKA_ONEFILE_PARENT", raising=False)

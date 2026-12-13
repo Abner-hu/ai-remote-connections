@@ -10,9 +10,9 @@ import json
 import logging
 from typing import Any
 
-from linux_mcp_manager.paths import plugins_state_path
-from linux_mcp_manager.plugins.base import ProtocolPlugin
-from linux_mcp_manager.vault import VaultError
+from linux_mcp_manager.libs.paths import plugins_state_path
+from linux_mcp_manager.libs.plugin.base import ProtocolPlugin
+from linux_mcp_manager.libs.vault import VaultError
 
 log = logging.getLogger("linux_mcp_manager.plugins")
 

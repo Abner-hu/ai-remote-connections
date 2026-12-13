@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from linux_mcp_manager.credential_ops import (
+from linux_mcp_manager.libs.credential_ops import (
     KEY_TABLE_HEADERS,
     PASSWORD_TABLE_HEADERS,
     SECRET_MASK,
@@ -16,7 +16,7 @@ from linux_mcp_manager.credential_ops import (
     save_credential,
     table_rows,
 )
-from linux_mcp_manager.vault import Vault, VaultError
+from linux_mcp_manager.libs.vault import Vault, VaultError
 
 
 SECRET = "gui-secret-password-xyz"
@@ -113,7 +113,7 @@ def test_password_and_key_tabs_mask_secrets(isolated_vault, tmp_path):
 
 def test_gui_module_does_not_import_mcp_or_paramiko():
     script = (
-        "import sys; import linux_mcp_manager.credential_gui; "
+        "import sys; import linux_mcp_manager.libs.credential_gui; "
         "bad=[n for n in sys.modules if n=='mcp' or n.startswith('mcp.') "
         "or n=='mcp_types' or n=='paramiko' or n.startswith('paramiko.')]; "
         "raise SystemExit(0 if not bad else 'imported '+','.join(sorted(bad)))"
@@ -133,7 +133,7 @@ def test_qt_tabs_mask_secrets_and_list_plugins(isolated_vault, monkeypatch):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication, QCheckBox
 
-    from linux_mcp_manager.credential_gui import CredentialWindow
+    from linux_mcp_manager.libs.credential_gui import CredentialWindow
 
     app = QApplication.instance() or QApplication(["linux-mcp-test"])
     vault = Vault()
@@ -174,8 +174,8 @@ def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monk
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 
-    from linux_mcp_manager.ai_auth import GRANT_MULTI, GRANT_ONCE, append_history, grant_mode_for, save_grant
-    from linux_mcp_manager.credential_gui import GrantDialog, CredentialWindow
+    from linux_mcp_manager.libs.ai_auth import GRANT_MULTI, GRANT_ONCE, append_history, grant_mode_for, save_grant
+    from linux_mcp_manager.libs.credential_gui import GrantDialog, CredentialWindow
 
     app = QApplication.instance() or QApplication(["linux-mcp-test"])
     vault = Vault()
@@ -212,7 +212,7 @@ def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monk
     assert isinstance(button, QPushButton)
     assert button.text() == "关闭多次使用"
     monkeypatch.setattr(
-        "linux_mcp_manager.credential_gui.QMessageBox.question",
+        "linux_mcp_manager.libs.credential_gui.QMessageBox.question",
         lambda *args, **kwargs: QMessageBox.StandardButton.Yes,
     )
     button.click()
@@ -238,7 +238,7 @@ def test_showing_main_window_closes_onefile_splash(isolated_vault, monkeypatch, 
 
     from PySide6.QtWidgets import QApplication
 
-    from linux_mcp_manager.credential_gui import CredentialWindow, _bring_to_front
+    from linux_mcp_manager.libs.credential_gui import CredentialWindow, _bring_to_front
 
     monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("NUITKA_ONEFILE_PARENT", "99")

@@ -10,9 +10,9 @@ from typing import Any
 import paramiko
 from paramiko.ssh_exception import SSHException
 
-from linux_mcp_manager.audit import record_event
-from linux_mcp_manager.paths import known_hosts_path
-from linux_mcp_manager.redact import looks_like_private_key, redact_text, secrets_from_record
+from linux_mcp_manager.libs.audit import record_event
+from linux_mcp_manager.libs.paths import known_hosts_path
+from linux_mcp_manager.libs.redact import looks_like_private_key, redact_text, secrets_from_record
 
 log = logging.getLogger("linux_mcp_manager")
 
