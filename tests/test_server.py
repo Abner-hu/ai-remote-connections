@@ -105,7 +105,6 @@ async def test_ssh_test_ignores_chat_totp_and_uses_gui_reply(isolated_vault, mon
         lambda _request_id, _timeout: {
             "ok": True,
             "grant_mode": "once",
-            "totp_ok": True,
             "cancelled": False,
         },
     )

@@ -34,7 +34,7 @@ def gated_record(
     totp: str | None = None,
     tool: str = "connect",
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
-    """totp from chat is ignored; the credential window collects it."""
+    """totp from chat is ignored; one-time vs multi-use in the credential window is consent."""
     del totp
     vault = get_vault()
     public = vault.get_public(credential_name)

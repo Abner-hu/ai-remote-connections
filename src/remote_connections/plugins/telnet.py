@@ -142,7 +142,7 @@ class TelnetPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="telnet_test",
-            description="Open a Telnet connection with a stored credential. TOTP is entered in the credential window, not chat. No secrets.",
+            description="Open a Telnet connection with a stored credential. Approve one-time vs multi-use in the credential window, not chat. No secrets.",
             annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
         )
         def telnet_test(credential_name: str, totp: str | None = None) -> dict[str, Any]:
@@ -158,7 +158,7 @@ class TelnetPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="telnet_run",
-            description="Send a line over Telnet using a stored credential. TOTP is entered in the credential window, not chat.",
+            description="Send a line over Telnet using a stored credential. Approve one-time vs multi-use in the credential window, not chat.",
             annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=True),
         )
         def telnet_run(

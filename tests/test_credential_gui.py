@@ -172,7 +172,7 @@ def test_qt_tabs_mask_secrets_and_list_plugins(isolated_vault, monkeypatch):
 def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monkeypatch):
     pytest.importorskip("PySide6.QtWidgets")
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
-    from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
+    from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
 
     from remote_connections.libs.ai_auth import GRANT_MULTI, GRANT_ONCE, append_history, grant_mode_for, save_grant
     from remote_connections.libs.credential_gui import GrantDialog, CredentialWindow
@@ -226,8 +226,73 @@ def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monk
     assert dialog.once_btn.text() == "一次性"
     assert dialog.multi_btn.text() == "多次使用"
     assert dialog.deny_btn.text() == "拒绝"
+    caption = "\n".join(widget.text() for widget in dialog.findChildren(QLabel))
+    assert "仅本次连接" in caption
+    assert "TOTP" not in caption
     window.close()
     dialog.close()
+    app.processEvents()
+
+
+def test_grant_choice_writes_reply_without_totp_prompt(isolated_vault, monkeypatch):
+    pytest.importorskip("PySide6.QtWidgets")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication, QDialog
+
+    import remote_connections.libs.credential_gui as gui_mod
+    from remote_connections.libs.ai_auth import GRANT_ONCE, KIND_GRANT, KIND_TOTP, write_request
+    from remote_connections.libs.credential_gui import CredentialWindow, GrantDialog
+    from remote_connections.libs.paths import pending_dir
+
+    assert not hasattr(gui_mod, "TotpPromptDialog")
+
+    class AcceptOnce(GrantDialog):
+        def exec(self):  # noqa: A003
+            self.grant_mode = GRANT_ONCE
+            return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(gui_mod, "GrantDialog", AcceptOnce)
+    app = QApplication.instance() or QApplication(["linux-mcp-test"])
+    window = CredentialWindow(vault=Vault())
+    request_id = write_request(
+        kind=KIND_GRANT, credential_name="lab", tool="ssh_test", host="h", username="u"
+    )
+    window._answer_request(
+        {
+            "id": request_id,
+            "kind": KIND_GRANT,
+            "credential_name": "lab",
+            "tool": "ssh_test",
+            "host": "h",
+            "username": "u",
+        }
+    )
+    reply = json.loads((pending_dir() / f"{request_id}.rep.json").read_text(encoding="utf-8"))
+    assert reply["ok"] is True
+    assert reply["grant_mode"] == GRANT_ONCE
+    assert reply.get("cancelled") is False
+    assert reply.get("totp_ok") is False
+    dumped = json.dumps(reply)
+    assert "123456" not in dumped
+    assert '"totp":' not in dumped
+
+    legacy_id = write_request(
+        kind=KIND_TOTP, credential_name="lab", tool="ssh_test", host="h", username="u"
+    )
+    window._answer_request(
+        {
+            "id": legacy_id,
+            "kind": KIND_TOTP,
+            "credential_name": "lab",
+            "tool": "ssh_test",
+            "host": "h",
+            "username": "u",
+        }
+    )
+    legacy = json.loads((pending_dir() / f"{legacy_id}.rep.json").read_text(encoding="utf-8"))
+    assert legacy["ok"] is True
+    assert legacy["grant_mode"] == GRANT_ONCE
+    window.close()
     app.processEvents()
 
 

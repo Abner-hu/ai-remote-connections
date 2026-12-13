@@ -6,7 +6,7 @@
 
 - Named credentials: **add / list / update / delete** (Qt6 tabs: **密码** / **密钥** / **插件** / **连接**)
 - Protocol **plugins**: SSH and Telnet load the same way; enable or disable them on the 插件 page
-- **连接** tab: every AI-requested connection (history), first-use one-time vs multi-use, turn off multi-use TOTP skip, TOTP dialogs in this app (not chat)
+- **连接** tab: every AI-requested connection (history), first-use one-time vs multi-use (that choice is consent; no second TOTP), turn off multi-use skip
 - SSH: connect/test, run a command, processes, services, disk, memory
 - Telnet: connect/test and send a line
 - Optional remote file read with blocks for shadow files and private keys
@@ -87,7 +87,7 @@ After unlock the window has four tabs:
 | **密码** | 用户名, 密码, 网址, 备注 | Password column is a mask (`••••••••`), never the real value |
 | **密钥** | 用户名, 密钥, 网址, 备注 | Key column is a mask, never key material |
 | **插件** | 插件, 协议, 已启用, 说明 | Enable/disable **SSH** and **Telnet** (same load path). Restart the MCP server after a change |
-| **连接** | 授权: 凭据, 授权, 更新时间, 操作. History: 时间, 凭据, 主机, 用户, 操作, 授权, 结果 | No passwords, keys, or TOTP. **关闭多次使用** turns off TOTP skip for that credential |
+| **连接** | 授权: 凭据, 授权, 更新时间, 操作. History: 时间, 凭据, 主机, 用户, 操作, 授权, 结果 | No passwords, keys, or TOTP. **关闭多次使用** turns off skip for that credential |
 
 Add dialogs still ask for a short **名称** (vault key used by MCP as `credential_name`). 网址 can be `ssh://192.168.65.100:22`, `telnet://host:23`, or a website URL. That writes the same encrypted vault the MCP server uses (`%APPDATA%\linux-mcp-manager\`).
 
@@ -116,9 +116,9 @@ Cursor can also call the MCP tool `credentials_add` after this server is enabled
 1. `credentials_add` with `name`, `host`, `username`, and either `password` or `private_key` / `private_key_path` (the path is read once; the key is stored in the vault).
 2. `credentials_list` — metadata only, no secrets.
 3. Enroll TOTP in the credential window (Google Authenticator) if you have not already.
-4. `ssh_test` with `credential_name` only. If the tool returns `needs_gui`, open **Authentication** (`authentication.exe`). The first request for a host pops **一次性** vs **多次使用**, then a TOTP dialog **in this app**. Do not ask for or paste TOTP in chat.
-5. **多次使用** later skips TOTP until you click **关闭多次使用** on the **连接** page. **一次性** asks for TOTP in the app every time.
-6. `linux_disk`, `linux_memory`, `linux_processes`, `linux_services`, `ssh_run`, or `linux_read_file` — same GUI grant/TOTP flow.
+4. `ssh_test` with `credential_name` only. If the tool returns `needs_gui`, open **Authentication** (`authentication.exe`). The first request for a host pops **一次性** vs **多次使用**; that choice is consent. There is no second TOTP prompt after it. Do not ask for or paste TOTP in chat.
+5. **多次使用** later skips until you click **关闭多次使用** on the **连接** page. **一次性** is that one connection; the next AI call asks again (still no TOTP after the choice).
+6. `linux_disk`, `linux_memory`, `linux_processes`, `linux_services`, `ssh_run`, or `linux_read_file` — same GUI grant flow.
 7. `plugins_list` / `plugins_set_enabled` manage SSH and Telnet. `telnet_test` / `telnet_run` are registered when the Telnet plugin is enabled.
 
 `credentials_update` / `credentials_delete` change the vault. List and status responses never include passwords, key material, or passphrases.
@@ -230,15 +230,15 @@ python scripts\build_nuitka.py --mode standalone
 | `credentials_delete` | Remove a named credential |
 | `plugins_list` | SSH, Telnet, and whether each is enabled |
 | `plugins_set_enabled` | Enable or disable a plugin; restart MCP to reload tools |
-| `ssh_test` | SSH connect; TOTP in the credential window (SSH plugin) |
-| `ssh_run` | Run a command; TOTP in the credential window (SSH plugin) |
-| `linux_processes` | `ps aux` (TOTP in the credential window; SSH plugin) |
-| `linux_services` | `systemctl` or `service --status-all` (TOTP in the credential window; SSH plugin) |
-| `linux_disk` | `df -hT` (TOTP in the credential window; SSH plugin) |
-| `linux_memory` | `free -h` / `/proc/meminfo` (TOTP in the credential window; SSH plugin) |
-| `linux_read_file` | Small absolute paths; blocks private keys and shadow files (TOTP in the credential window; SSH plugin) |
-| `telnet_test` | Telnet connect; TOTP in the credential window (Telnet plugin) |
-| `telnet_run` | Send a line over Telnet; TOTP in the credential window (Telnet plugin) |
+| `ssh_test` | SSH connect; grant in the credential window (SSH plugin) |
+| `ssh_run` | Run a command; grant in the credential window (SSH plugin) |
+| `linux_processes` | `ps aux` (grant in the credential window; SSH plugin) |
+| `linux_services` | `systemctl` or `service --status-all` (grant in the credential window; SSH plugin) |
+| `linux_disk` | `df -hT` (grant in the credential window; SSH plugin) |
+| `linux_memory` | `free -h` / `/proc/meminfo` (grant in the credential window; SSH plugin) |
+| `linux_read_file` | Small absolute paths; blocks private keys and shadow files (grant in the credential window; SSH plugin) |
+| `telnet_test` | Telnet connect; grant in the credential window (Telnet plugin) |
+| `telnet_run` | Send a line over Telnet; grant in the credential window (Telnet plugin) |
 
 ## TOTP (Google Authenticator)
 
@@ -248,9 +248,9 @@ There is **no** on-screen rotating code. Enrollment and later unlock use **Googl
 | --- | --- |
 | Add TOTP (first GUI launch) | Show a large QR (`otpauth://totp/...`). Scan it in Google Authenticator, then type one TOTP to confirm. The secret is stored in Windows Credential Manager (`totp-secret`) or `%APPDATA%\linux-mcp-manager\totp.secret`. |
 | Later GUI launches | Type the current TOTP to unlock the credential table. |
-| First AI request for a credential | The **Authentication** window pops **一次性** vs **多次使用**, then a TOTP field. Chat `totp` arguments are ignored. |
-| 一次性 | Every later AI call pops TOTP in this app. |
-| 多次使用 | Later AI calls skip TOTP until you click **关闭多次使用** on the **连接** page. |
+| First AI request for a credential | The **Authentication** window pops **一次性** vs **多次使用**. That choice is consent; there is no second TOTP prompt. Chat `totp` arguments are ignored. |
+| 一次性 | That one connection proceeds. The next AI call asks 一次性 vs 多次使用 again. |
+| 多次使用 | Later AI calls skip until you click **关闭多次使用** on the **连接** page. |
 | MCP tools that use a stored credential | Do not collect TOTP in chat. If the GUI is not answered in time → `{ok: false, needs_gui: true, reason: "timeout" or "not_enrolled" or "denied", prompt: ...}`. |
 | Adjacent window | The previous and next 30-second step are accepted. |
 | Logs | TOTP codes, the TOTP secret, and the otpauth URI are never written to `ops.log`, `grants.json`, history, pending IPC, or tool results. Never put `LINUX_MCP_TOTP_SECRET` in MCP client config. |

@@ -23,12 +23,12 @@ Never put passwords, private keys, or passphrases in MCP client config, chat
 responses, or logs.
 
 Use credentials_add to store a secret once, then pass credential_name to protocol tools.
-Tools that use a stored credential require totp: the current 6-digit Google Authenticator
-code collected in the {GUI_NAME} window — never in chat. If a tool returns needs_gui,
-tell the user to open {GUI_NAME} ({GUI_EXE_NAME}). On first use the app asks one-time vs
-multi-use; multi-use later skips TOTP until they turn it off on the 连接 page.
-If reason is not_enrolled, they must scan the QR in that window first. Do not ask
-for TOTP codes in chat.
+Tools that use a stored credential need approval in the {GUI_NAME} window — never TOTP
+in chat. If a tool returns needs_gui, tell the user to open {GUI_NAME} ({GUI_EXE_NAME}).
+On first use the app asks one-time vs multi-use; that choice is consent (no second TOTP
+prompt). Multi-use later skips until they turn it off on the 连接 page. One-time is that
+one connection; the next call asks again. If reason is not_enrolled, they must scan the
+QR in that window first. Do not ask for TOTP codes in chat.
 plugins_list / plugins_set_enabled manage protocol plugins. Restart the MCP server
 after enabling a plugin so its tools load.
 credentials_list and vault_status return metadata only — they never include secret values.

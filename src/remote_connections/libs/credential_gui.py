@@ -35,8 +35,7 @@ from remote_connections import GUI_NAME, PRODUCT_NAME
 from remote_connections.libs.ai_auth import (
     GRANT_MULTI,
     GRANT_ONCE,
-    KIND_GRANT_AND_TOTP,
-    KIND_TOTP,
+    GRANT_REQUEST_KINDS,
     clear_grant,
     clear_gui_lock,
     list_grants,
@@ -230,8 +229,8 @@ class GrantDialog(QDialog):
             f"主机: {request.get('host') or ''}\n"
             f"用户: {request.get('username') or ''}\n"
             f"操作: {request.get('tool') or ''}\n\n"
-            "一次性：之后每次 AI 连接都要在本窗口输入 TOTP。\n"
-            "多次使用：之后 AI 连接跳过 TOTP，直到你在「连接」页关闭。"
+            "一次性：仅本次连接。下次 AI 连接会再问一次。\n"
+            "多次使用：之后 AI 连接不再询问，直到你在「连接」页关闭。"
         )
         caption.setWordWrap(True)
         layout.addWidget(caption)
@@ -249,46 +248,6 @@ class GrantDialog(QDialog):
 
     def _choose(self, mode: str) -> None:
         self.grant_mode = mode
-        self.accept()
-
-
-class TotpPromptDialog(QDialog):
-    """Collect TOTP in this app. Never writes the digits to disk or chat."""
-
-    def __init__(self, request: dict[str, Any], parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setWindowTitle("输入 TOTP")
-        self.setModal(True)
-        layout = QVBoxLayout(self)
-        caption = QLabel(
-            f"凭据 {request.get('credential_name') or ''} 连接 "
-            f"{request.get('host') or ''} 需要当前 Google Authenticator 验证码。\n"
-            "在此输入，不要发给聊天。"
-        )
-        caption.setWordWrap(True)
-        layout.addWidget(caption)
-        self.code_edit = QLineEdit()
-        self.code_edit.setMaxLength(6)
-        self.code_edit.setEchoMode(QLineEdit.EchoMode.Password)
-        self.code_edit.setPlaceholderText("6-digit TOTP")
-        form = QFormLayout()
-        form.addRow("TOTP", self.code_edit)
-        layout.addLayout(form)
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        buttons.accepted.connect(self._confirm)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
-
-    def _confirm(self) -> None:
-        if not verify_totp(self.code_edit.text()):
-            record_event("gui", "ai_totp", ok=False)
-            QMessageBox.critical(self, "TOTP", "TOTP is invalid or expired.")
-            self.code_edit.clear()
-            return
-        record_event("gui", "ai_totp", ok=True)
-        self.code_edit.clear()
         self.accept()
 
 
@@ -487,7 +446,7 @@ class CredentialWindow(QMainWindow):
         self.connection_page = page
         layout = QVBoxLayout(page)
         grant_hint = QLabel(
-            "多次使用会让之后的 AI 连接跳过 TOTP。可在此关闭，下次连接会再次询问并需要验证码。"
+            "多次使用会让之后的 AI 连接跳过询问。可在此关闭，下次连接会再次询问一次性或多次使用。"
         )
         grant_hint.setWordWrap(True)
         layout.addWidget(grant_hint)
@@ -580,7 +539,7 @@ class CredentialWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "连接",
-            f"关闭「{credential_name}」的多次使用？下次 AI 连接将再次询问并需要 TOTP。",
+            f"关闭「{credential_name}」的多次使用？下次 AI 连接将再次询问一次性或多次使用。",
         )
         if reply != QMessageBox.StandardButton.Yes:
             return
@@ -609,23 +568,15 @@ class CredentialWindow(QMainWindow):
         if not request_id:
             return
         kind = str(request.get("kind") or "")
-        grant_mode: str | None = None
-        if kind == KIND_GRANT_AND_TOTP:
-            dialog = GrantDialog(request, self)
-            _bring_to_front(dialog)
-            if dialog.exec() != QDialog.DialogCode.Accepted or dialog.grant_mode not in (GRANT_ONCE, GRANT_MULTI):
-                write_reply(request_id, ok=False, cancelled=True)
-                return
-            grant_mode = dialog.grant_mode
-        elif kind != KIND_TOTP:
+        if kind not in GRANT_REQUEST_KINDS:
             write_reply(request_id, ok=False, cancelled=True)
             return
-        totp = TotpPromptDialog(request, self)
-        _bring_to_front(totp)
-        if totp.exec() != QDialog.DialogCode.Accepted:
-            write_reply(request_id, ok=False, grant_mode=grant_mode, cancelled=True)
+        dialog = GrantDialog(request, self)
+        _bring_to_front(dialog)
+        if dialog.exec() != QDialog.DialogCode.Accepted or dialog.grant_mode not in (GRANT_ONCE, GRANT_MULTI):
+            write_reply(request_id, ok=False, cancelled=True)
             return
-        write_reply(request_id, ok=True, grant_mode=grant_mode, totp_ok=True)
+        write_reply(request_id, ok=True, grant_mode=dialog.grant_mode)
 
     def _toggle_plugin(self, plugin_id: str, state: int) -> None:
         enabled = state == Qt.CheckState.Checked.value

@@ -19,8 +19,10 @@ from remote_connections.libs.totp import is_enrolled
 
 GRANT_ONCE = "once"
 GRANT_MULTI = "multi"
+KIND_GRANT = "grant"
 KIND_GRANT_AND_TOTP = "grant_and_totp"
 KIND_TOTP = "totp"
+GRANT_REQUEST_KINDS = frozenset({KIND_GRANT, KIND_GRANT_AND_TOTP, KIND_TOTP})
 REPLY_WAIT_SECONDS = 180
 POLL_SECONDS = 0.2
 MAX_HISTORY_LINES = 400
@@ -30,8 +32,8 @@ PROMPT_NOT_ENROLLED = (
     "with Google Authenticator, then retry. Do not ask for TOTP in chat."
 )
 PROMPT_OPEN_APP = (
-    f"Open {GUI_NAME} ({GUI_EXE_NAME}) on this laptop. Approve one-time vs multi-use and enter "
-    "TOTP there. Do not ask for TOTP in chat."
+    f"Open {GUI_NAME} ({GUI_EXE_NAME}) on this laptop. Approve one-time vs multi-use there. "
+    "Do not ask for TOTP in chat."
 )
 PROMPT_TIMEOUT = (
     f"Timed out waiting for the {GUI_NAME} window. Open {GUI_EXE_NAME}, approve "
@@ -370,7 +372,8 @@ def authorize(
 ) -> dict[str, Any] | None:
     """Return a prompt dict if the AI must wait on the GUI; None if the call may proceed.
 
-    TOTP codes are never read from chat. The credential window collects them.
+    TOTP codes are never read from chat. Enrollment and GUI unlock still use TOTP.
+    Choosing one-time vs multi-use in the credential window is consent for that grant.
     """
     waiter = waiter or wait_for_reply
     wait_seconds = reply_wait_seconds(wait_seconds)
@@ -401,10 +404,9 @@ def authorize(
         record_event("ai", "authorized", credential_name=credential_name, tool=tool, grant_mode=GRANT_MULTI)
         return None
 
-    kind = KIND_TOTP if mode == GRANT_ONCE else KIND_GRANT_AND_TOTP
     try_launch_gui()
     request_id = write_request(
-        kind=kind,
+        kind=KIND_GRANT,
         credential_name=credential_name,
         tool=tool,
         host=host,
@@ -435,39 +437,26 @@ def authorize(
             }
         )
         return _gui_prompt("denied", PROMPT_DENIED)
-    chosen = reply.get("grant_mode") if kind == KIND_GRANT_AND_TOTP else mode
-    if kind == KIND_GRANT_AND_TOTP:
-        if chosen not in (GRANT_ONCE, GRANT_MULTI):
-            append_history(
-                {
-                    "credential_name": credential_name,
-                    "host": host,
-                    "username": username,
-                    "tool": tool,
-                    "result": "denied",
-                }
-            )
-            return _gui_prompt("denied", PROMPT_DENIED)
-        save_grant(credential_name, chosen)
-    if not reply.get("totp_ok"):
+    chosen = reply.get("grant_mode")
+    if chosen not in (GRANT_ONCE, GRANT_MULTI):
         append_history(
             {
                 "credential_name": credential_name,
                 "host": host,
                 "username": username,
                 "tool": tool,
-                "grant_mode": chosen or "",
                 "result": "denied",
             }
         )
         return _gui_prompt("denied", PROMPT_DENIED)
+    save_grant(credential_name, chosen)
     append_history(
         {
             "credential_name": credential_name,
             "host": host,
             "username": username,
             "tool": tool,
-            "grant_mode": chosen or "",
+            "grant_mode": chosen,
             "result": "allowed",
         }
     )

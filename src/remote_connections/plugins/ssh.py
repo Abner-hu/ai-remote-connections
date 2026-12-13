@@ -33,7 +33,7 @@ class SshPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="ssh_test",
-            description="Connect with a stored credential over SSH. TOTP is entered in the credential window, not chat. No secrets.",
+            description="Connect with a stored credential over SSH. Approve one-time vs multi-use in the credential window, not chat. No secrets.",
             annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
         )
         def ssh_test(credential_name: str, totp: str | None = None) -> dict[str, Any]:
@@ -49,7 +49,7 @@ class SshPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="ssh_run",
-            description="Run a command on the Linux host over SSH. TOTP is entered in the credential window, not chat.",
+            description="Run a command on the Linux host over SSH. Approve one-time vs multi-use in the credential window, not chat.",
             annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=True),
         )
         def ssh_run(
@@ -71,7 +71,7 @@ class SshPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="linux_processes",
-            description="List top processes on the host (ps aux). TOTP in the credential window. SSH plugin.",
+            description="List top processes on the host (ps aux). Grant in the credential window. SSH plugin.",
             annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
         )
         def linux_processes(credential_name: str, totp: str | None = None) -> dict[str, Any]:
@@ -87,7 +87,7 @@ class SshPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="linux_services",
-            description="List running services (systemctl, with service --status-all fallback). TOTP in the credential window. SSH plugin.",
+            description="List running services (systemctl, with service --status-all fallback). Grant in the credential window. SSH plugin.",
             annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
         )
         def linux_services(credential_name: str, totp: str | None = None) -> dict[str, Any]:
@@ -103,7 +103,7 @@ class SshPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="linux_disk",
-            description="Show disk usage (df -hT). TOTP in the credential window. SSH plugin.",
+            description="Show disk usage (df -hT). Grant in the credential window. SSH plugin.",
             annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
         )
         def linux_disk(credential_name: str, totp: str | None = None) -> dict[str, Any]:
@@ -119,7 +119,7 @@ class SshPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="linux_memory",
-            description="Show memory usage (free -h and /proc/meminfo). TOTP in the credential window. SSH plugin.",
+            description="Show memory usage (free -h and /proc/meminfo). Grant in the credential window. SSH plugin.",
             annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
         )
         def linux_memory(credential_name: str, totp: str | None = None) -> dict[str, Any]:
@@ -137,7 +137,7 @@ class SshPlugin(ProtocolPlugin):
             name="linux_read_file",
             description=(
                 "Read a small absolute path on the remote host over SSH. Refuses shadow files, "
-                "private keys, and .ssh private material. TOTP in the credential window. Does not dump vault secrets."
+                "private keys, and .ssh private material. Grant in the credential window. Does not dump vault secrets."
             ),
             annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
         )
