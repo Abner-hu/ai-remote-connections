@@ -21,7 +21,7 @@ CODE_DIGITS = 6
 VALID_WINDOWS = 1
 ISSUER = PRODUCT_NAME
 ACCOUNT = "vault"
-KEYRING_SERVICE = "linux-mcp-manager"
+KEYRING_SERVICE = "remote-connections"
 KEYRING_USER = "totp-secret"
 
 PROMPT_MISSING = (
