@@ -142,12 +142,12 @@ class TelnetPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="telnet_test",
-            description="Open a Telnet connection with a stored credential. Requires totp. No secrets.",
+            description="Open a Telnet connection with a stored credential. TOTP is entered in the credential window, not chat. No secrets.",
             annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True),
         )
         def telnet_test(credential_name: str, totp: str | None = None) -> dict[str, Any]:
             try:
-                record, prompt = gated_record(credential_name, totp)
+                record, prompt = gated_record(credential_name, totp, tool="telnet_test")
                 if prompt:
                     return prompt
                 assert record is not None
@@ -158,7 +158,7 @@ class TelnetPlugin(ProtocolPlugin):
 
         @mcp.tool(
             name="telnet_run",
-            description="Send a line over Telnet using a stored credential. Requires totp.",
+            description="Send a line over Telnet using a stored credential. TOTP is entered in the credential window, not chat.",
             annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=True),
         )
         def telnet_run(
@@ -169,7 +169,7 @@ class TelnetPlugin(ProtocolPlugin):
         ) -> dict[str, Any]:
             try:
                 timeout = max(1, min(int(timeout_seconds), 120))
-                record, prompt = gated_record(credential_name, totp)
+                record, prompt = gated_record(credential_name, totp, tool="telnet_run")
                 if prompt:
                     return prompt
                 assert record is not None

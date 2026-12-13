@@ -10,6 +10,8 @@ from linux_mcp_manager.totp import reset_totp_cache
 def isolated_vault(tmp_path, monkeypatch):
     monkeypatch.setenv("LINUX_MCP_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("LINUX_MCP_KEY_STORE", "memory")
+    monkeypatch.setenv("LINUX_MCP_NO_GUI_LAUNCH", "1")
+    monkeypatch.setenv("LINUX_MCP_AUTH_WAIT_SECONDS", "0.15")
     monkeypatch.delenv("LINUX_MCP_VAULT_PASSPHRASE", raising=False)
     monkeypatch.delenv("LINUX_MCP_TOTP_SECRET", raising=False)
     monkeypatch.delenv("LINUX_MCP_OTP_SECRET", raising=False)

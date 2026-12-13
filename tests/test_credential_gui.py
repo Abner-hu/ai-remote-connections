@@ -146,7 +146,7 @@ def test_qt_tabs_mask_secrets_and_list_plugins(isolated_vault, monkeypatch):
         vault=vault,
     )
     window = CredentialWindow(vault=vault)
-    assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["密码", "密钥", "插件"]
+    assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["密码", "密钥", "插件", "连接"]
     headers = [window.password_table.horizontalHeaderItem(i).text() for i in range(window.password_table.columnCount())]
     assert headers == ["用户名", "密码", "网址", "备注"]
     key_headers = [window.key_table.horizontalHeaderItem(i).text() for i in range(window.key_table.columnCount())]
@@ -165,4 +165,66 @@ def test_qt_tabs_mask_secrets_and_list_plugins(isolated_vault, monkeypatch):
     assert isinstance(checkbox, QCheckBox)
     assert checkbox.isChecked()
     window.close()
+    app.processEvents()
+
+
+def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monkeypatch):
+    pytest.importorskip("PySide6.QtWidgets")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
+
+    from linux_mcp_manager.ai_auth import GRANT_MULTI, GRANT_ONCE, append_history, grant_mode_for, save_grant
+    from linux_mcp_manager.credential_gui import GrantDialog, CredentialWindow
+
+    app = QApplication.instance() or QApplication(["linux-mcp-test"])
+    vault = Vault()
+    save_grant("lan65", GRANT_MULTI)
+    save_grant("once-box", GRANT_ONCE)
+    append_history(
+        {
+            "credential_name": "lan65",
+            "host": "192.168.65.100",
+            "username": "debian",
+            "tool": "ssh_test",
+            "grant_mode": GRANT_MULTI,
+            "result": "allowed",
+            "totp": "999111",
+            "password": "gui-secret-password-xyz",
+        }
+    )
+    window = CredentialWindow(vault=vault)
+    grant_headers = [window.grant_table.horizontalHeaderItem(i).text() for i in range(window.grant_table.columnCount())]
+    assert grant_headers == ["凭据", "授权", "更新时间", "操作"]
+    history_headers = [
+        window.history_table.horizontalHeaderItem(i).text() for i in range(window.history_table.columnCount())
+    ]
+    assert history_headers == ["时间", "凭据", "主机", "用户", "操作", "授权", "结果"]
+    assert window.history_table.rowCount() == 1
+    assert window.history_table.item(0, 1).text() == "lan65"
+    assert window.history_table.item(0, 2).text() == "192.168.65.100"
+    assert "999111" not in window.history_table.item(0, 1).text()
+    names = {window.grant_table.item(row, 0).text(): row for row in range(window.grant_table.rowCount())}
+    assert "lan65" in names
+    multi_row = names["lan65"]
+    assert window.grant_table.item(multi_row, 1).text() == "多次使用"
+    button = window.grant_table.cellWidget(multi_row, 3)
+    assert isinstance(button, QPushButton)
+    assert button.text() == "关闭多次使用"
+    monkeypatch.setattr(
+        "linux_mcp_manager.credential_gui.QMessageBox.question",
+        lambda *args, **kwargs: QMessageBox.StandardButton.Yes,
+    )
+    button.click()
+    app.processEvents()
+    assert grant_mode_for("lan65") is None
+    remaining = {window.grant_table.item(row, 0).text() for row in range(window.grant_table.rowCount())}
+    assert "lan65" not in remaining
+    dialog = GrantDialog(
+        {"credential_name": "lan65", "host": "192.168.65.100", "username": "debian", "tool": "ssh_test"}
+    )
+    assert dialog.once_btn.text() == "一次性"
+    assert dialog.multi_btn.text() == "多次使用"
+    assert dialog.deny_btn.text() == "拒绝"
+    window.close()
+    dialog.close()
     app.processEvents()

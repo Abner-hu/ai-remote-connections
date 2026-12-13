@@ -7,9 +7,10 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from linux_mcp_manager.ai_auth import authorize
 from linux_mcp_manager.plugins.base import ProtocolError
 from linux_mcp_manager.ssh_ops import SshError
-from linux_mcp_manager.totp import InvalidTotp, gate_totp
+from linux_mcp_manager.totp import InvalidTotp
 from linux_mcp_manager.vault import Vault, VaultError
 
 log = logging.getLogger("linux_mcp_manager")
@@ -30,9 +31,19 @@ def raise_tool(exc: BaseException) -> None:
 
 def gated_record(
     credential_name: str,
-    totp: str | None,
+    totp: str | None = None,
+    tool: str = "connect",
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
-    prompt = gate_totp(totp, credential_name=credential_name)
+    """totp from chat is ignored; the credential window collects it."""
+    del totp
+    vault = get_vault()
+    public = vault.get_public(credential_name)
+    prompt = authorize(
+        credential_name=credential_name,
+        tool=tool,
+        host=str(public.get("host") or ""),
+        username=str(public.get("username") or ""),
+    )
     if prompt:
         return None, prompt
-    return get_vault().get_record(credential_name), None
+    return vault.get_record(credential_name), None

@@ -1,4 +1,4 @@
-"""Qt6 credential window (PySide6). Tabs for password, key, and plugins. Secrets are masked."""
+"""Qt6 credential window (PySide6). Tabs for password, key, plugins, and connections. Secrets are masked."""
 
 from __future__ import annotations
 
@@ -6,8 +6,9 @@ import logging
 import os
 import sys
 import traceback
+from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -30,6 +31,19 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from linux_mcp_manager.ai_auth import (
+    GRANT_MULTI,
+    GRANT_ONCE,
+    KIND_GRANT_AND_TOTP,
+    KIND_TOTP,
+    clear_grant,
+    clear_gui_lock,
+    list_grants,
+    list_history,
+    list_pending_requests,
+    write_gui_lock,
+    write_reply,
+)
 from linux_mcp_manager.audit import record_event
 from linux_mcp_manager.credential_ops import (
     KEY_TABLE_HEADERS,
@@ -54,6 +68,15 @@ from linux_mcp_manager.vault import Vault, VaultError
 log = logging.getLogger("linux_mcp_manager.credential_gui")
 
 NAME_ROLE = Qt.ItemDataRole.UserRole
+GRANT_HEADERS = ("凭据", "授权", "更新时间", "操作")
+HISTORY_HEADERS = ("时间", "凭据", "主机", "用户", "操作", "授权", "结果")
+GRANT_LABELS = {GRANT_ONCE: "一次性", GRANT_MULTI: "多次使用"}
+RESULT_LABELS = {
+    "allowed": "允许",
+    "denied": "拒绝",
+    "timeout": "超时",
+    "not_enrolled": "未登记 TOTP",
+}
 
 
 def _matrix_to_pixmap(matrix: list[list[bool]], min_pixels: int = 280) -> QPixmap:
@@ -88,6 +111,12 @@ def _fill_masked_table(table: QTableWidget, rows: list[dict]) -> None:
             if column == 0:
                 item.setData(NAME_ROLE, row.get("name") or "")
             table.setItem(index, column, item)
+
+
+def _readonly_item(text: str) -> QTableWidgetItem:
+    item = QTableWidgetItem(text)
+    item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+    return item
 
 
 class EnrollDialog(QDialog):
@@ -181,6 +210,83 @@ class UnlockDialog(QDialog):
             QMessageBox.critical(self, "TOTP", "TOTP is invalid or expired.")
             return
         record_event("gui", "unlock", ok=True)
+        self.accept()
+
+
+class GrantDialog(QDialog):
+    """First AI request for a credential: one-time vs multi-use."""
+
+    def __init__(self, request: dict[str, Any], parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.grant_mode: str | None = None
+        self.setWindowTitle("AI 连接授权")
+        self.setModal(True)
+        self.setMinimumWidth(440)
+        layout = QVBoxLayout(self)
+        caption = QLabel(
+            f"凭据: {request.get('credential_name') or ''}\n"
+            f"主机: {request.get('host') or ''}\n"
+            f"用户: {request.get('username') or ''}\n"
+            f"操作: {request.get('tool') or ''}\n\n"
+            "一次性：之后每次 AI 连接都要在本窗口输入 TOTP。\n"
+            "多次使用：之后 AI 连接跳过 TOTP，直到你在「连接」页关闭。"
+        )
+        caption.setWordWrap(True)
+        layout.addWidget(caption)
+        buttons = QHBoxLayout()
+        self.once_btn = QPushButton("一次性")
+        self.multi_btn = QPushButton("多次使用")
+        self.deny_btn = QPushButton("拒绝")
+        self.once_btn.clicked.connect(lambda: self._choose(GRANT_ONCE))
+        self.multi_btn.clicked.connect(lambda: self._choose(GRANT_MULTI))
+        self.deny_btn.clicked.connect(self.reject)
+        buttons.addWidget(self.once_btn)
+        buttons.addWidget(self.multi_btn)
+        buttons.addWidget(self.deny_btn)
+        layout.addLayout(buttons)
+
+    def _choose(self, mode: str) -> None:
+        self.grant_mode = mode
+        self.accept()
+
+
+class TotpPromptDialog(QDialog):
+    """Collect TOTP in this app. Never writes the digits to disk or chat."""
+
+    def __init__(self, request: dict[str, Any], parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("输入 TOTP")
+        self.setModal(True)
+        layout = QVBoxLayout(self)
+        caption = QLabel(
+            f"凭据 {request.get('credential_name') or ''} 连接 "
+            f"{request.get('host') or ''} 需要当前 Google Authenticator 验证码。\n"
+            "在此输入，不要发给聊天。"
+        )
+        caption.setWordWrap(True)
+        layout.addWidget(caption)
+        self.code_edit = QLineEdit()
+        self.code_edit.setMaxLength(6)
+        self.code_edit.setEchoMode(QLineEdit.EchoMode.Password)
+        self.code_edit.setPlaceholderText("6-digit TOTP")
+        form = QFormLayout()
+        form.addRow("TOTP", self.code_edit)
+        layout.addLayout(form)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(self._confirm)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+
+    def _confirm(self) -> None:
+        if not verify_totp(self.code_edit.text()):
+            record_event("gui", "ai_totp", ok=False)
+            QMessageBox.critical(self, "TOTP", "TOTP is invalid or expired.")
+            self.code_edit.clear()
+            return
+        record_event("gui", "ai_totp", ok=True)
+        self.code_edit.clear()
         self.accept()
 
 
@@ -283,9 +389,9 @@ class AddKeyDialog(QDialog):
                 passphrase=self.passphrase_edit.text() or None,
                 vault=self.vault,
             )
-        except VaultError as exc:
-            record_event("gui", "save", ok=False, error=str(exc), name=self.name_edit.text().strip())
-            QMessageBox.critical(self, "凭据", str(exc))
+        except VaultError as extra:
+            record_event("gui", "save", ok=False, error=str(extra), name=self.name_edit.text().strip())
+            QMessageBox.critical(self, "凭据", str(extra))
             return
         self.passphrase_edit.clear()
         record_event("gui", "save", ok=True, **{k: v for k, v in public.items() if k != "notes"})
@@ -308,8 +414,9 @@ class CredentialWindow(QMainWindow):
     def __init__(self, vault: Vault | None = None) -> None:
         super().__init__()
         self.vault = vault or Vault()
+        self._handling_request = False
         self.setWindowTitle("Linux MCP Manager — 凭据")
-        self.resize(900, 520)
+        self.resize(960, 560)
         self._build()
         self.refresh()
 
@@ -321,12 +428,17 @@ class CredentialWindow(QMainWindow):
         self.tabs.addTab(self._password_page(), "密码")
         self.tabs.addTab(self._key_page(), "密钥")
         self.tabs.addTab(self._plugin_page(), "插件")
+        self.tabs.addTab(self._connection_page(), "连接")
         layout.addWidget(self.tabs, 1)
         self.status = QLabel("")
         layout.addWidget(self.status)
         path_label = QLabel(f"加密保险库: {self.vault.path}")
         path_label.setStyleSheet("color: #555;")
         layout.addWidget(path_label)
+        self._poll = QTimer(self)
+        self._poll.setInterval(400)
+        self._poll.timeout.connect(self._poll_pending)
+        self._poll.start()
 
     def _password_page(self) -> QWidget:
         page = QWidget()
@@ -368,9 +480,28 @@ class CredentialWindow(QMainWindow):
         layout.addWidget(self.plugin_table, 1)
         return page
 
+    def _connection_page(self) -> QWidget:
+        page = QWidget()
+        self.connection_page = page
+        layout = QVBoxLayout(page)
+        grant_hint = QLabel(
+            "多次使用会让之后的 AI 连接跳过 TOTP。可在此关闭，下次连接会再次询问并需要验证码。"
+        )
+        grant_hint.setWordWrap(True)
+        layout.addWidget(grant_hint)
+        self.grant_table = _make_table(GRANT_HEADERS)
+        layout.addWidget(self.grant_table)
+        history_hint = QLabel("AI 请求过的每一次连接（不含密码、密钥或 TOTP）。")
+        history_hint.setWordWrap(True)
+        layout.addWidget(history_hint)
+        self.history_table = _make_table(HISTORY_HEADERS)
+        layout.addWidget(self.history_table, 1)
+        return page
+
     def refresh(self) -> None:
         self._refresh_credential_tables()
         self._refresh_plugins()
+        self._refresh_connections()
 
     def _refresh_credential_tables(self) -> None:
         try:
@@ -411,6 +542,88 @@ class CredentialWindow(QMainWindow):
             self.plugin_table.setItem(index, 1, proto_item)
             self.plugin_table.setCellWidget(index, 2, checkbox)
             self.plugin_table.setItem(index, 3, desc_item)
+
+    def _refresh_connections(self) -> None:
+        grants = list_grants()
+        self.grant_table.setRowCount(len(grants))
+        for index, row in enumerate(grants):
+            name = str(row.get("credential_name") or "")
+            mode = str(row.get("mode") or "")
+            self.grant_table.setItem(index, 0, _readonly_item(name))
+            self.grant_table.setItem(index, 1, _readonly_item(GRANT_LABELS.get(mode, mode)))
+            self.grant_table.setItem(index, 2, _readonly_item(str(row.get("updated_at") or "")))
+            if mode == GRANT_MULTI:
+                button = QPushButton("关闭多次使用")
+                button.clicked.connect(lambda _checked=False, cred=name: self._revoke_multi(cred))
+                self.grant_table.setCellWidget(index, 3, button)
+            else:
+                self.grant_table.setCellWidget(index, 3, None)
+                self.grant_table.setItem(index, 3, _readonly_item("—"))
+        history = list_history()
+        self.history_table.setRowCount(len(history))
+        for index, row in enumerate(history):
+            values = (
+                str(row.get("ts") or ""),
+                str(row.get("credential_name") or ""),
+                str(row.get("host") or ""),
+                str(row.get("username") or ""),
+                str(row.get("tool") or ""),
+                GRANT_LABELS.get(str(row.get("grant_mode") or ""), str(row.get("grant_mode") or "") or "—"),
+                RESULT_LABELS.get(str(row.get("result") or ""), str(row.get("result") or "")),
+            )
+            for column, value in enumerate(values):
+                self.history_table.setItem(index, column, _readonly_item(value))
+
+    def _revoke_multi(self, credential_name: str) -> None:
+        reply = QMessageBox.question(
+            self,
+            "连接",
+            f"关闭「{credential_name}」的多次使用？下次 AI 连接将再次询问并需要 TOTP。",
+        )
+        if reply != QMessageBox.StandardButton.Yes:
+            return
+        if clear_grant(credential_name):
+            record_event("gui", "grant_revoke", credential_name=credential_name)
+            self.status.setText(f"已关闭 {credential_name} 的多次使用。")
+        self._refresh_connections()
+
+    def _poll_pending(self) -> None:
+        if self._handling_request:
+            return
+        pending = list_pending_requests()
+        if not pending:
+            return
+        self._handling_request = True
+        try:
+            _bring_to_front(self)
+            self.tabs.setCurrentWidget(self.connection_page)
+            self._answer_request(pending[0])
+            self._refresh_connections()
+        finally:
+            self._handling_request = False
+
+    def _answer_request(self, request: dict[str, Any]) -> None:
+        request_id = str(request.get("id") or "")
+        if not request_id:
+            return
+        kind = str(request.get("kind") or "")
+        grant_mode: str | None = None
+        if kind == KIND_GRANT_AND_TOTP:
+            dialog = GrantDialog(request, self)
+            _bring_to_front(dialog)
+            if dialog.exec() != QDialog.DialogCode.Accepted or dialog.grant_mode not in (GRANT_ONCE, GRANT_MULTI):
+                write_reply(request_id, ok=False, cancelled=True)
+                return
+            grant_mode = dialog.grant_mode
+        elif kind != KIND_TOTP:
+            write_reply(request_id, ok=False, cancelled=True)
+            return
+        totp = TotpPromptDialog(request, self)
+        _bring_to_front(totp)
+        if totp.exec() != QDialog.DialogCode.Accepted:
+            write_reply(request_id, ok=False, grant_mode=grant_mode, cancelled=True)
+            return
+        write_reply(request_id, ok=True, grant_mode=grant_mode, totp_ok=True)
 
     def _toggle_plugin(self, plugin_id: str, state: int) -> None:
         enabled = state == Qt.CheckState.Checked.value
@@ -477,11 +690,15 @@ def _gate_window() -> bool:
 def run() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr)
     app = QApplication.instance() or QApplication(sys.argv)
-    if not _gate_window():
-        raise SystemExit(0)
-    window = CredentialWindow()
-    _bring_to_front(window)
-    raise SystemExit(app.exec())
+    write_gui_lock()
+    try:
+        if not _gate_window():
+            raise SystemExit(0)
+        window = CredentialWindow()
+        _bring_to_front(window)
+        raise SystemExit(app.exec())
+    finally:
+        clear_gui_lock()
 
 
 def main() -> None:

@@ -52,3 +52,21 @@ def plugins_state_path() -> Path:
 
 def gui_crash_log_path() -> Path:
     return data_dir() / "gui-crash.log"
+
+
+def grants_path() -> Path:
+    return data_dir() / "grants.json"
+
+
+def history_path() -> Path:
+    return data_dir() / "ai-history.jsonl"
+
+
+def pending_dir() -> Path:
+    path = data_dir() / "pending"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def gui_lock_path() -> Path:
+    return data_dir() / "gui.lock"

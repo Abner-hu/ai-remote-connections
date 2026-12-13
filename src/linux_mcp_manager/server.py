@@ -24,9 +24,11 @@ responses, or logs.
 
 Use credentials_add to store a secret once, then pass credential_name to protocol tools.
 Tools that use a stored credential require totp: the current 6-digit Google Authenticator
-code. If a tool returns needs_totp, ask the user for the code from their authenticator
-app and retry. If reason is not_enrolled, the user must open the Qt credential window
-and scan the QR code first.
+code collected in the Qt credential window — never in chat. If a tool returns needs_gui,
+tell the user to open linux-mcp-credentials. On first use the app asks one-time vs
+multi-use; multi-use later skips TOTP until they turn it off on the 连接 page.
+If reason is not_enrolled, they must scan the QR in that window first. Do not ask
+for TOTP codes in chat.
 plugins_list / plugins_set_enabled manage protocol plugins. Restart the MCP server
 after enabling a plugin so its tools load.
 credentials_list and vault_status return metadata only — they never include secret values.
