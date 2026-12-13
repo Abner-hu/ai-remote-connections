@@ -40,6 +40,7 @@ def test_verify_accepts_adjacent_window():
 def test_provisioning_uri_is_google_authenticator():
     uri = provisioning_uri(RFC_SECRET)
     assert uri.startswith("otpauth://totp/")
+    assert "AI%20Remote%20Connections" in uri
     assert "secret=" + RFC_SECRET in uri
     assert "period=30" in uri
     assert "digits=6" in uri

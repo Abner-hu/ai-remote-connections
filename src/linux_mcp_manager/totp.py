@@ -13,12 +13,13 @@ from typing import Any
 from urllib.parse import quote
 
 from linux_mcp_manager.audit import record_event
+from linux_mcp_manager import PRODUCT_NAME
 from linux_mcp_manager.paths import totp_secret_path
 
 PERIOD_SECONDS = 30
 CODE_DIGITS = 6
 VALID_WINDOWS = 1
-ISSUER = "Linux MCP Manager"
+ISSUER = PRODUCT_NAME
 ACCOUNT = "vault"
 KEYRING_SERVICE = "linux-mcp-manager"
 KEYRING_USER = "totp-secret"

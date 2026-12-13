@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from linux_mcp_manager import GUI_NAME, PRODUCT_NAME
 from linux_mcp_manager.ai_auth import (
     GRANT_MULTI,
     GRANT_ONCE,
@@ -416,7 +417,7 @@ class CredentialWindow(QMainWindow):
         super().__init__()
         self.vault = vault or Vault()
         self._handling_request = False
-        self.setWindowTitle("Linux MCP Manager — 凭据")
+        self.setWindowTitle(f"{PRODUCT_NAME} — {GUI_NAME}")
         self.resize(960, 560)
         self._build()
         self.refresh()
@@ -675,7 +676,7 @@ def _show_crash(message: str) -> None:
     app = QApplication.instance() or QApplication(sys.argv)
     box = QMessageBox()
     box.setIcon(QMessageBox.Icon.Critical)
-    box.setWindowTitle("Linux MCP Credentials")
+    box.setWindowTitle(GUI_NAME)
     box.setText("The credential window failed to start.")
     box.setInformativeText(message[:2000])
     box.setStandardButtons(QMessageBox.StandardButton.Ok)

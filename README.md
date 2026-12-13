@@ -1,6 +1,6 @@
-# Linux MCP Manager
+# AI Remote Connections
 
-Stdio **MCP server** for Linux hosts you already administer. AI clients such as **Cursor** and **Codex** launch it locally. SSH passwords, keys, and passphrases live in **this product’s encrypted vault**, not in chat and not in MCP client config.
+**AI Remote Connections** is a stdio **MCP server** for Linux hosts you already administer. AI clients such as **Cursor** and **Codex** launch it locally. SSH passwords, keys, and passphrases live in **this product’s encrypted vault**, not in chat and not in MCP client config. Nuitka builds produce `remote-connections.exe` (MCP) and `authentication.exe` (credential GUI). The GitHub repo and Python package names are unchanged so existing checkouts keep working.
 
 ## What you get
 
@@ -34,7 +34,7 @@ python -m linux_mcp_manager
 
 ## Credential vault
 
-Secrets are **not** stored in this repo, in `mcp.json`, or in Codex `config.toml`.
+Secrets are **not** stored in this repo, in `mcp.json`, or in Codex `config.toml`. The on-disk vault folder stays `%APPDATA%\linux-mcp-manager\` so existing credentials keep working.
 
 | Piece | Where |
 | --- | --- |
@@ -51,7 +51,7 @@ Secrets are **not** stored in this repo, in `mcp.json`, or in Codex `config.toml
 
 Optional: set **`LINUX_MCP_VAULT_PASSPHRASE`** in your **Windows user environment** if you want a passphrase you control. Do **not** put it in Cursor or Codex MCP config.
 
-SSH/Linux MCP commands and credential-window actions (names, host, user — never passwords) are appended to `ops.log`. When the file exceeds 1 MiB it rotates to `ops.log.1` / `ops.log.2`.
+SSH/Linux commands and Authentication-window actions (names, host, user — never passwords) are appended to `ops.log`. When the file exceeds 1 MiB it rotates to `ops.log.1` / `ops.log.2`.
 
 For tests or a disposable directory:
 
@@ -68,12 +68,12 @@ pip install -e ".[gui]"
 python -m linux_mcp_manager.credential_gui
 ```
 
-After Nuitka, **double-click** `dist\linux-mcp-credentials.exe`. A splash may appear while the onefile build unpacks; it is closed as soon as the TOTP or main window is ready so only that window stays. If startup fails, a message box is shown and a log is written to `%APPDATA%\linux-mcp-manager\gui-crash.log` (no secrets).
+After Nuitka, **double-click** `dist\authentication.exe`. A splash may appear while the onefile build unpacks; it is closed as soon as the TOTP or main window is ready so only that window stays. If startup fails, a message box is shown and a log is written to `%APPDATA%\linux-mcp-manager\gui-crash.log` (no secrets).
 
-`dist\linux-mcp-manager.exe` is the stdio MCP server. Double-clicking it looks like nothing happens — that is expected; an AI client must launch it.
+`dist\remote-connections.exe` is the stdio MCP server. Double-clicking it looks like nothing happens — that is expected; an AI client must launch it.
 
 ```powershell
-C:\Projects\ai-linux-server-manager\dist\linux-mcp-credentials.exe
+C:\Projects\ai-linux-server-manager\dist\authentication.exe
 ```
 
 **First launch (add TOTP):** the window shows a **QR code**. Open **Google Authenticator → Scan a QR code** and scan it, then type the 6-digit code to finish enrollment. **Later launches:** type the current TOTP to unlock. There is no on-screen rotating code.
@@ -114,7 +114,7 @@ Cursor can also call the MCP tool `credentials_add` after this server is enabled
 1. `credentials_add` with `name`, `host`, `username`, and either `password` or `private_key` / `private_key_path` (the path is read once; the key is stored in the vault).
 2. `credentials_list` — metadata only, no secrets.
 3. Enroll TOTP in the credential window (Google Authenticator) if you have not already.
-4. `ssh_test` with `credential_name` only. If the tool returns `needs_gui`, open **linux-mcp-credentials**. The first request for a host pops **一次性** vs **多次使用**, then a TOTP dialog **in this app**. Do not ask for or paste TOTP in chat.
+4. `ssh_test` with `credential_name` only. If the tool returns `needs_gui`, open **Authentication** (`authentication.exe`). The first request for a host pops **一次性** vs **多次使用**, then a TOTP dialog **in this app**. Do not ask for or paste TOTP in chat.
 5. **多次使用** later skips TOTP until you click **关闭多次使用** on the **连接** page. **一次性** asks for TOTP in the app every time.
 6. `linux_disk`, `linux_memory`, `linux_processes`, `linux_services`, `ssh_run`, or `linux_read_file` — same GUI grant/TOTP flow.
 7. `plugins_list` / `plugins_set_enabled` manage SSH and Telnet. `telnet_test` / `telnet_run` are registered when the Telnet plugin is enabled.
@@ -130,7 +130,7 @@ Python (after `pip install -e .` in the venv):
 ```json
 {
   "mcpServers": {
-    "linux-mcp-manager": {
+    "remote-connections": {
       "command": "C:\\Projects\\ai-linux-server-manager\\.venv\\Scripts\\python.exe",
       "args": ["-m", "linux_mcp_manager"]
     }
@@ -143,9 +143,9 @@ Nuitka exe (after the build below):
 ```json
 {
   "mcpServers": {
-    "linux-mcp-manager": {
-      "command": "C:\\Projects\\ai-linux-server-manager\\dist\\linux-mcp-manager.exe",
-      "args": [],
+    "remote-connections": {
+      "command": "C:\\Projects\\ai-linux-server-manager\\dist\\remote-connections.exe",
+      "args": []
     }
   }
 }
@@ -158,7 +158,7 @@ Ready-made files: `examples/cursor.mcp.json`, `examples/cursor.mcp.nuitka.json`.
 Merge a table into `%USERPROFILE%\.codex\config.toml` (or a trusted project `.codex/config.toml`):
 
 ```toml
-[mcp_servers.linux-mcp-manager]
+[mcp_servers.remote-connections]
 command = "C:\\Projects\\ai-linux-server-manager\\.venv\\Scripts\\python.exe"
 args = ["-m", "linux_mcp_manager"]
 startup_timeout_sec = 30
@@ -168,8 +168,8 @@ tool_timeout_sec = 90
 Nuitka exe:
 
 ```toml
-[mcp_servers.linux-mcp-manager]
-command = "C:\\Projects\\ai-linux-server-manager\\dist\\linux-mcp-manager.exe"
+[mcp_servers.remote-connections]
+command = "C:\\Projects\\ai-linux-server-manager\\dist\\remote-connections.exe"
 args = []
 startup_timeout_sec = 60
 tool_timeout_sec = 90
@@ -199,8 +199,8 @@ Two onefile binaries (built separately). Windows file icons come from `icon\`:
 
 | Exe | Role | Icon |
 | --- | --- | --- |
-| `dist\linux-mcp-manager.exe` | Stdio MCP server for Cursor/Codex (console) | `icon\mcp.png` |
-| `dist\linux-mcp-credentials.exe` | Qt6 (PySide6) credential window (no console). TOTP enroll/unlock, then 密码 / 密钥 / 插件 / 连接 tabs. Same vault. Onefile splash closes when the UI is ready. | `icon\secure.png` |
+| `dist\remote-connections.exe` | Stdio MCP server for Cursor/Codex (console) | `icon\mcp.png` |
+| `dist\authentication.exe` | Qt6 (PySide6) Authentication window (no console). TOTP enroll/unlock, then 密码 / 密钥 / 插件 / 连接 tabs. Same vault. Onefile splash closes when the UI is ready. | `icon\secure.png` |
 
 Build only one:
 
@@ -246,7 +246,7 @@ There is **no** on-screen rotating code. Enrollment and later unlock use **Googl
 | --- | --- |
 | Add TOTP (first GUI launch) | Show a large QR (`otpauth://totp/...`). Scan it in Google Authenticator, then type one TOTP to confirm. The secret is stored in Windows Credential Manager (`totp-secret`) or `%APPDATA%\linux-mcp-manager\totp.secret`. |
 | Later GUI launches | Type the current TOTP to unlock the credential table. |
-| First AI request for a credential | The credential window pops **一次性** vs **多次使用**, then a TOTP field. Chat `totp` arguments are ignored. |
+| First AI request for a credential | The **Authentication** window pops **一次性** vs **多次使用**, then a TOTP field. Chat `totp` arguments are ignored. |
 | 一次性 | Every later AI call pops TOTP in this app. |
 | 多次使用 | Later AI calls skip TOTP until you click **关闭多次使用** on the **连接** page. |
 | MCP tools that use a stored credential | Do not collect TOTP in chat. If the GUI is not answered in time → `{ok: false, needs_gui: true, reason: "timeout" or "not_enrolled" or "denied", prompt: ...}`. |

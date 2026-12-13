@@ -146,6 +146,7 @@ def test_qt_tabs_mask_secrets_and_list_plugins(isolated_vault, monkeypatch):
         vault=vault,
     )
     window = CredentialWindow(vault=vault)
+    assert window.windowTitle() == "AI Remote Connections — Authentication"
     assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["密码", "密钥", "插件", "连接"]
     headers = [window.password_table.horizontalHeaderItem(i).text() for i in range(window.password_table.columnCount())]
     assert headers == ["用户名", "密码", "网址", "备注"]

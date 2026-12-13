@@ -1,8 +1,8 @@
 # Merge this table into %USERPROFILE%\.codex\config.toml after building the Nuitka exe.
 # Do not put passwords, keys, or passphrases in this file.
 
-[mcp_servers.linux-mcp-manager]
-command = "C:\\Projects\\ai-linux-server-manager\\dist\\linux-mcp-manager.exe"
+[mcp_servers.remote-connections]
+command = "C:\\Projects\\ai-linux-server-manager\\dist\\remote-connections.exe"
 args = []
 startup_timeout_sec = 60
 tool_timeout_sec = 90

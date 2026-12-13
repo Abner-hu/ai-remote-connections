@@ -24,6 +24,8 @@ def test_targets_use_icon_folder_pngs():
     assert cred_icon == ROOT / "icon" / "secure.png"
     assert mcp_icon.is_file()
     assert cred_icon.is_file()
+    assert mod.TARGETS["mcp"]["filename"] == "remote-connections.exe"
+    assert mod.TARGETS["credentials"]["filename"] == "authentication.exe"
 
 
 def test_png_wraps_as_ico_and_preserves_png():

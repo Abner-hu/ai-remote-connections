@@ -7,14 +7,15 @@ import json
 import sys
 from getpass import getpass
 
+from linux_mcp_manager import MCP_SERVER_ID, PRODUCT_NAME
 from linux_mcp_manager.audit import record_event
 from linux_mcp_manager.vault import Vault, VaultError
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="linux-mcp-manager",
-        description="Linux MCP Manager. No arguments: start the stdio MCP server. Subcommands manage the local vault.",
+        prog=MCP_SERVER_ID,
+        description=f"{PRODUCT_NAME}. No arguments: start the stdio MCP server. Subcommands manage the local vault.",
     )
     sub = parser.add_subparsers(dest="command")
 

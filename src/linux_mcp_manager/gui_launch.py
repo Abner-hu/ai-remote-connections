@@ -61,7 +61,9 @@ def main() -> None:
         except Exception:  # noqa: BLE001
             pass
         dismiss_onefile_splash()
-        _native_error("Linux MCP Credentials", "The credential window failed to start.\n\n" + text[:1500])
+        from linux_mcp_manager import GUI_NAME
+
+        _native_error(GUI_NAME, "The credential window failed to start.\n\n" + text[:1500])
         raise SystemExit(1) from extra
 
 

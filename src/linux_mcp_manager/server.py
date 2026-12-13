@@ -9,23 +9,23 @@ from typing import Any
 from mcp.server import MCPServer
 from mcp_types import ToolAnnotations
 
-from linux_mcp_manager import __version__
+from linux_mcp_manager import GUI_EXE_NAME, GUI_NAME, MCP_SERVER_ID, PRODUCT_NAME, __version__
 from linux_mcp_manager.plugins.host import get_vault, raise_tool
 from linux_mcp_manager.plugins.registry import iter_enabled, list_plugin_states, set_plugin_enabled
 from linux_mcp_manager.totp import CODE_DIGITS, PERIOD_SECONDS, is_enrolled
 
 log = logging.getLogger("linux_mcp_manager")
 
-INSTRUCTIONS = """
-Linux MCP Manager talks to Linux hosts using named credentials stored in a
+INSTRUCTIONS = f"""
+{PRODUCT_NAME} talks to Linux hosts using named credentials stored in a
 local encrypted vault. Connection protocols (SSH, Telnet, …) are loadable plugins.
 Never put passwords, private keys, or passphrases in MCP client config, chat
 responses, or logs.
 
 Use credentials_add to store a secret once, then pass credential_name to protocol tools.
 Tools that use a stored credential require totp: the current 6-digit Google Authenticator
-code collected in the Qt credential window — never in chat. If a tool returns needs_gui,
-tell the user to open linux-mcp-credentials. On first use the app asks one-time vs
+code collected in the {GUI_NAME} window — never in chat. If a tool returns needs_gui,
+tell the user to open {GUI_NAME} ({GUI_EXE_NAME}). On first use the app asks one-time vs
 multi-use; multi-use later skips TOTP until they turn it off on the 连接 page.
 If reason is not_enrolled, they must scan the QR in that window first. Do not ask
 for TOTP codes in chat.
@@ -38,7 +38,7 @@ Do not echo passwords, keys, passphrases, or TOTP codes.
 
 def create_server() -> MCPServer:
     mcp = MCPServer(
-        "linux-mcp-manager",
+        MCP_SERVER_ID,
         version=__version__,
         instructions=INSTRUCTIONS,
         log_level="WARNING",

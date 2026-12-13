@@ -1,7 +1,7 @@
 # Merge this table into %USERPROFILE%\.codex\config.toml
 # Do not put passwords, keys, or passphrases in this file.
 
-[mcp_servers.linux-mcp-manager]
+[mcp_servers.remote-connections]
 command = "C:\\Projects\\ai-linux-server-manager\\.venv\\Scripts\\python.exe"
 args = ["-m", "linux_mcp_manager"]
 startup_timeout_sec = 30

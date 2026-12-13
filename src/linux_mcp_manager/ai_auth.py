@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from linux_mcp_manager import GUI_EXE_NAME, GUI_NAME
 from linux_mcp_manager.audit import record_event
 from linux_mcp_manager.paths import grants_path, gui_lock_path, history_path, pending_dir
 from linux_mcp_manager.totp import is_enrolled
@@ -25,18 +26,18 @@ POLL_SECONDS = 0.2
 MAX_HISTORY_LINES = 400
 
 PROMPT_NOT_ENROLLED = (
-    "TOTP is not enrolled. Open linux-mcp-credentials on this laptop, scan the QR code "
+    f"TOTP is not enrolled. Open {GUI_NAME} ({GUI_EXE_NAME}) on this laptop, scan the QR code "
     "with Google Authenticator, then retry. Do not ask for TOTP in chat."
 )
 PROMPT_OPEN_APP = (
-    "Open linux-mcp-credentials on this laptop. Approve one-time vs multi-use and enter "
+    f"Open {GUI_NAME} ({GUI_EXE_NAME}) on this laptop. Approve one-time vs multi-use and enter "
     "TOTP there. Do not ask for TOTP in chat."
 )
 PROMPT_TIMEOUT = (
-    "Timed out waiting for the credential window. Open linux-mcp-credentials, approve "
+    f"Timed out waiting for the {GUI_NAME} window. Open {GUI_EXE_NAME}, approve "
     "the request, and retry. Do not ask for TOTP in chat."
 )
-PROMPT_DENIED = "The user denied this connection in the credential window."
+PROMPT_DENIED = f"The user denied this connection in the {GUI_NAME} window."
 
 Waiter = Callable[[str, float], dict[str, Any] | None]
 
@@ -339,9 +340,11 @@ def try_launch_gui() -> None:
         creation = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     here = Path(sys.argv[0]).resolve().parent if sys.argv else Path.cwd()
     candidates = [
+        Path(sys.executable).resolve().parent / GUI_EXE_NAME,
+        here / GUI_EXE_NAME,
+        here.parent / GUI_EXE_NAME,
         Path(sys.executable).resolve().parent / "linux-mcp-credentials.exe",
         here / "linux-mcp-credentials.exe",
-        here.parent / "linux-mcp-credentials.exe",
     ]
     cmd: list[str] | None = None
     for path in candidates:

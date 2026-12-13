@@ -18,7 +18,7 @@ ICON_DIR = ROOT / "icon"
 TARGETS = {
     "mcp": {
         "entry": SRC / "linux_mcp_manager" / "__main__.py",
-        "filename": "linux-mcp-manager.exe",
+        "filename": "remote-connections.exe",
         "console": "force",
         "icon": ICON_DIR / "mcp.png",
         "plugins": [],
@@ -38,7 +38,7 @@ TARGETS = {
     },
     "credentials": {
         "entry": SRC / "linux_mcp_manager" / "gui_launch.py",
-        "filename": "linux-mcp-credentials.exe",
+        "filename": "authentication.exe",
         "console": "disable",
         "icon": ICON_DIR / "secure.png",
         "splash": ICON_DIR / "secure.png",
@@ -152,7 +152,7 @@ def _build_one(name: str, mode: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Package linux-mcp-manager with Nuitka.")
+    parser = argparse.ArgumentParser(description="Package AI Remote Connections with Nuitka.")
     parser.add_argument("--mode", choices=("onefile", "standalone"), default="onefile")
     parser.add_argument(
         "--target",
