@@ -11,10 +11,11 @@ from typing import Any
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from linux_mcp_manager.audit import record_event
-from linux_mcp_manager.key_store import KeyStore, default_key_store
-from linux_mcp_manager.paths import vault_meta_path, vault_path
-from linux_mcp_manager.redact import public_credential
+from linux_mcp_manager.libs.audit import record_event
+from linux_mcp_manager.libs.endpoint import resolve_endpoint
+from linux_mcp_manager.libs.key_store import KeyStore, default_key_store
+from linux_mcp_manager.libs.paths import vault_meta_path, vault_path
+from linux_mcp_manager.libs.redact import public_credential
 
 log = logging.getLogger("linux_mcp_manager")
 
@@ -72,9 +73,11 @@ class Vault:
         self,
         *,
         name: str,
-        host: str,
+        host: str | None = None,
         username: str,
-        port: int = 22,
+        port: int | None = None,
+        url: str | None = None,
+        notes: str | None = None,
         password: str | None = None,
         private_key: str | None = None,
         private_key_path: str | None = None,
@@ -89,6 +92,8 @@ class Vault:
             host=host,
             username=username,
             port=port,
+            url=url,
+            notes=notes,
             password=password,
             private_key=private_key,
             private_key_path=private_key_path,
@@ -98,7 +103,13 @@ class Vault:
         records[name] = record
         self._save(records)
         public = public_credential(record)
-        log.info("Added credential %s for %s@%s:%s", name, username, host, port)
+        log.info(
+            "Added credential %s for %s@%s:%s",
+            name,
+            record["username"],
+            record["host"],
+            record["port"],
+        )
         record_event("vault", "add", **public)
         return public
 
@@ -109,6 +120,8 @@ class Vault:
         host: str | None = None,
         username: str | None = None,
         port: int | None = None,
+        url: str | None = None,
+        notes: str | None = None,
         password: str | None = None,
         private_key: str | None = None,
         private_key_path: str | None = None,
@@ -120,12 +133,20 @@ class Vault:
         name = _validate_name(name)
         records = self._load()
         record = dict(self._require(name, records))
-        if host is not None:
-            record["host"] = _validate_host(host)
+        if host is not None or url is not None or port is not None:
+            resolved_host, resolved_port, resolved_url, _scheme = resolve_endpoint(
+                host=host if host is not None else record.get("host"),
+                port=port if port is not None else record.get("port"),
+                url=url if url is not None else record.get("url"),
+            )
+            if resolved_host:
+                record["host"] = _validate_host(resolved_host)
+            record["port"] = _validate_port(resolved_port)
+            record["url"] = resolved_url
         if username is not None:
             record["username"] = _validate_username(username)
-        if port is not None:
-            record["port"] = _validate_port(port)
+        if notes is not None:
+            record["notes"] = str(notes)
         if clear_password:
             record["password"] = None
         elif password is not None:
@@ -172,9 +193,11 @@ class Vault:
         self,
         *,
         name: str,
-        host: str,
+        host: str | None,
         username: str,
-        port: int,
+        port: int | None,
+        url: str | None,
+        notes: str | None,
         password: str | None,
         private_key: str | None,
         private_key_path: str | None,
@@ -187,11 +210,18 @@ class Vault:
                 raise VaultError("Pass either private_key or private_key_path, not both.")
             key_material = _read_local_key_file(private_key_path)
         _validate_auth(password, key_material)
+        resolved_host, resolved_port, resolved_url, _scheme = resolve_endpoint(
+            host=host, port=port, url=url
+        )
+        if not resolved_host:
+            raise VaultError("Host or URL is required.")
         return {
             "name": name,
-            "host": _validate_host(host),
-            "port": _validate_port(port),
+            "host": _validate_host(resolved_host),
+            "port": _validate_port(resolved_port),
             "username": _validate_username(username),
+            "url": resolved_url,
+            "notes": notes or "",
             "auth_type": "key" if key_material else "password",
             "password": password or None,
             "private_key": key_material,

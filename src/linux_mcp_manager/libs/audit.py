@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from linux_mcp_manager.paths import ops_log_path
-from linux_mcp_manager.redact import SECRET_FIELD_NAMES, looks_like_private_key, strip_secret_assignments
+from linux_mcp_manager.libs.paths import ops_log_path
+from linux_mcp_manager.libs.redact import SECRET_FIELD_NAMES, looks_like_private_key, strip_secret_assignments
 
 _LOCK = threading.Lock()
 MAX_FILE_BYTES = 1_048_576

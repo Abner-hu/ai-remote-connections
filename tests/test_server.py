@@ -3,10 +3,9 @@ from __future__ import annotations
 import json
 
 import pytest
-from mcp.server.mcpserver.exceptions import ToolError
 
-from linux_mcp_manager.server import create_server
-from linux_mcp_manager.vault import Vault
+from linux_mcp_manager.libs.server import create_server
+from linux_mcp_manager.libs.vault import Vault
 
 
 EXPECTED_TOOLS = {
@@ -15,6 +14,8 @@ EXPECTED_TOOLS = {
     "credentials_list",
     "credentials_update",
     "credentials_delete",
+    "plugins_list",
+    "plugins_set_enabled",
     "ssh_test",
     "ssh_run",
     "linux_processes",
@@ -22,6 +23,8 @@ EXPECTED_TOOLS = {
     "linux_disk",
     "linux_memory",
     "linux_read_file",
+    "telnet_test",
+    "telnet_run",
 }
 
 
@@ -67,35 +70,60 @@ async def test_ssh_test_prompts_when_totp_not_enrolled(isolated_vault):
     server = create_server()
     payload = _structured(await server.call_tool("ssh_test", {"credential_name": "lab"}))
     assert payload["ok"] is False
-    assert payload["needs_totp"] is True
+    assert payload["needs_gui"] is True
+    assert payload["needs_totp"] is False
     assert payload["reason"] == "not_enrolled"
     dumped = json.dumps(payload)
     assert "lab-password-value" not in dumped
+    assert "Do not ask for TOTP in chat" in payload["prompt"]
 
 
 @pytest.mark.anyio
-async def test_ssh_test_prompts_for_missing_totp(isolated_vault, monkeypatch):
-    from linux_mcp_manager.totp import reset_totp_cache
+async def test_ssh_test_waits_on_credential_window(isolated_vault, monkeypatch):
+    from linux_mcp_manager.libs.totp import reset_totp_cache
 
     monkeypatch.setenv("LINUX_MCP_TOTP_SECRET", "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
     reset_totp_cache()
     Vault().add(name="lab", host="127.0.0.1", username="lab", password="lab-password-value")
     server = create_server()
     payload = _structured(await server.call_tool("ssh_test", {"credential_name": "lab"}))
-    assert payload["needs_totp"] is True
-    assert payload["reason"] == "missing"
+    assert payload["needs_gui"] is True
+    assert payload["needs_totp"] is False
+    assert payload["reason"] == "timeout"
+    assert "Do not ask for TOTP in chat" in payload["prompt"]
 
 
 @pytest.mark.anyio
-async def test_ssh_test_rejects_bad_totp(isolated_vault, monkeypatch):
-    from linux_mcp_manager.totp import reset_totp_cache
+async def test_ssh_test_ignores_chat_totp_and_uses_gui_reply(isolated_vault, monkeypatch):
+    from linux_mcp_manager.libs.totp import reset_totp_cache
 
     monkeypatch.setenv("LINUX_MCP_TOTP_SECRET", "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
     reset_totp_cache()
     Vault().add(name="lab", host="127.0.0.1", username="lab", password="lab-password-value")
+    monkeypatch.setattr(
+        "linux_mcp_manager.libs.ai_auth.wait_for_reply",
+        lambda _request_id, _timeout: {
+            "ok": True,
+            "grant_mode": "once",
+            "totp_ok": True,
+            "cancelled": False,
+        },
+    )
+    monkeypatch.setattr(
+        "linux_mcp_manager.libs.ssh_ops.test_connection",
+        lambda record: {
+            "ok": True,
+            "connected": True,
+            "host": record["host"],
+            "username": record["username"],
+        },
+    )
     server = create_server()
-    with pytest.raises(ToolError, match="invalid or expired"):
-        await server.call_tool(
-            "ssh_test",
-            {"credential_name": "lab", "totp": "000000"},
-        )
+    payload = _structured(
+        await server.call_tool("ssh_test", {"credential_name": "lab", "totp": "000000"})
+    )
+    assert payload["ok"] is True
+    assert payload["connected"] is True
+    dumped = json.dumps(payload)
+    assert "lab-password-value" not in dumped
+    assert "000000" not in dumped

@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from linux_mcp_manager.paths import ops_log_path
-from linux_mcp_manager.totp import (
+from linux_mcp_manager.libs.paths import ops_log_path
+from linux_mcp_manager.libs.totp import (
     InvalidTotp,
     begin_enroll,
     confirm_enroll,
@@ -40,6 +40,7 @@ def test_verify_accepts_adjacent_window():
 def test_provisioning_uri_is_google_authenticator():
     uri = provisioning_uri(RFC_SECRET)
     assert uri.startswith("otpauth://totp/")
+    assert "AI%20Remote%20Connections" in uri
     assert "secret=" + RFC_SECRET in uri
     assert "period=30" in uri
     assert "digits=6" in uri
@@ -84,7 +85,7 @@ def test_gate_not_enrolled_prompts():
 
 def test_gate_missing_and_invalid_and_valid(isolated_vault, monkeypatch):
     monkeypatch.setenv("LINUX_MCP_TOTP_SECRET", RFC_SECRET)
-    from linux_mcp_manager.totp import reset_totp_cache
+    from linux_mcp_manager.libs.totp import reset_totp_cache
 
     reset_totp_cache()
     prompt = gate_totp(None, credential_name="titan")
@@ -97,7 +98,7 @@ def test_gate_missing_and_invalid_and_valid(isolated_vault, monkeypatch):
 
 def test_totp_not_written_to_ops_log(isolated_vault, monkeypatch):
     monkeypatch.setenv("LINUX_MCP_TOTP_SECRET", RFC_SECRET)
-    from linux_mcp_manager.totp import reset_totp_cache
+    from linux_mcp_manager.libs.totp import reset_totp_cache
 
     reset_totp_cache()
     code = current_code()

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from linux_mcp_manager.audit import record_event, _rotate_if_needed
-from linux_mcp_manager.paths import ops_log_path
-from linux_mcp_manager.vault import Vault
+from linux_mcp_manager.libs.audit import record_event, _rotate_if_needed
+from linux_mcp_manager.libs.paths import ops_log_path
+from linux_mcp_manager.libs.vault import Vault
 
 
 SECRET = "audit-secret-password-xyz"

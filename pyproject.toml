@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "linux-mcp-manager"
 version = "0.1.0"
-description = "Stdio MCP server for Linux SSH operations with an independent encrypted credential vault."
+description = "AI Remote Connections: stdio MCP server for Linux SSH operations with an independent encrypted credential vault."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Hu Abner" }]
@@ -21,11 +21,13 @@ dependencies = [
 [project.optional-dependencies]
 gui = ["PySide6-Essentials>=6.6", "qrcode>=7.4"]
 build = ["nuitka>=2.5", "ordered-set>=4.1", "zstandard>=0.23", "PySide6-Essentials>=6.6", "qrcode>=7.4"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "PySide6-Essentials>=6.6"]
 
 [project.scripts]
+remote-connections = "linux_mcp_manager.__main__:main"
+authentication = "linux_mcp_manager.authentication:main"
 linux-mcp-manager = "linux_mcp_manager.__main__:main"
-linux-mcp-credentials = "linux_mcp_manager.credential_gui:main"
+linux-mcp-credentials = "linux_mcp_manager.authentication:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

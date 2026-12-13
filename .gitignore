@@ -33,6 +33,10 @@ ops.log.*
 otp.secret
 totp.secret
 sudo_grace.json
+grants.json
+ai-history.jsonl
+gui.lock
+pending/
 
 # Local Nuitka / compiler artifacts
 *.exe

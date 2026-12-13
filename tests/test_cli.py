@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import json
 
-from linux_mcp_manager.cli import main as cli_main
-from linux_mcp_manager.vault import Vault
+from linux_mcp_manager import load_remote_connections
+from linux_mcp_manager.libs.vault import Vault
+
+cli_main = load_remote_connections().run_cli
 
 
 def test_vault_status_cli(isolated_vault, capsys):

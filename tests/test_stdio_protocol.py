@@ -30,6 +30,8 @@ async def test_stdio_initialize_and_credentials_hide_secrets(isolated_vault, mon
             names = {tool.name for tool in listed.tools}
             assert "credentials_add" in names
             assert "ssh_test" in names
+            assert "plugins_list" in names
+            assert "telnet_test" in names
             result = await session.call_tool(
                 "credentials_add",
                 {

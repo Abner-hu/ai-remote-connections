@@ -11,7 +11,7 @@ from typing import Protocol
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
-from linux_mcp_manager.paths import dpapi_key_path, vault_meta_path
+from linux_mcp_manager.libs.paths import dpapi_key_path, vault_meta_path
 
 log = logging.getLogger("linux_mcp_manager")
 

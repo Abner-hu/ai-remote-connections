@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "linux-mcp-manager": {
-      "command": "C:\\Projects\\ai-linux-server-manager\\dist\\linux-mcp-manager.exe",
+    "remote-connections": {
+      "command": "C:\\Projects\\ai-linux-server-manager\\dist\\remote-connections.exe",
       "args": []
     }
   }

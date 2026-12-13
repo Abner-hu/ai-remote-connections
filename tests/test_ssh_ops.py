@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from linux_mcp_manager.redact import looks_like_private_key, redact_text
-from linux_mcp_manager.ssh_ops import SshError, _assert_safe_remote_path
+from linux_mcp_manager.libs.redact import looks_like_private_key, redact_text
+from linux_mcp_manager.libs.ssh_ops import SshError, _assert_safe_remote_path
 
 
 @pytest.mark.parametrize(

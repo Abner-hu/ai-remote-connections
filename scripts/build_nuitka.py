@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -12,12 +13,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
+ICON_DIR = ROOT / "icon"
 
 TARGETS = {
     "mcp": {
-        "entry": SRC / "linux_mcp_manager" / "__main__.py",
-        "filename": "linux-mcp-manager.exe",
+        "entry": SRC / "linux_mcp_manager" / "remote-connections.py",
+        "filename": "remote-connections.exe",
         "console": "force",
+        "icon": ICON_DIR / "mcp.png",
         "plugins": [],
         "include_modules": [],
         "include_packages": [
@@ -34,9 +37,11 @@ TARGETS = {
         "nofollow": ["pytest", "nuitka", "pygments", "tkinter", "IPython", "PySide6", "PyQt6"],
     },
     "credentials": {
-        "entry": SRC / "linux_mcp_manager" / "credential_gui.py",
-        "filename": "linux-mcp-credentials.exe",
+        "entry": SRC / "linux_mcp_manager" / "authentication.py",
+        "filename": "authentication.exe",
         "console": "disable",
+        "icon": ICON_DIR / "secure.png",
+        "splash": ICON_DIR / "secure.png",
         "plugins": ["pyside6"],
         "include_packages": [
             "linux_mcp_manager",
@@ -52,12 +57,52 @@ TARGETS = {
     },
 }
 
+_PNG_SIG = b"\x89PNG\r\n\x1a\n"
+
+
+def png_bytes_to_ico(png: bytes) -> bytes:
+    """Wrap a PNG as a single-image ICO (PNG-in-ICO, Windows Vista+)."""
+    if not png.startswith(_PNG_SIG) or len(png) < 24:
+        raise ValueError("icon is not a PNG")
+    width, height = struct.unpack(">II", png[16:24])
+    if width < 1 or height < 1:
+        raise ValueError("PNG has invalid dimensions")
+    ico_w = 0 if width >= 256 else width
+    ico_h = 0 if height >= 256 else height
+    header = struct.pack("<HHH", 0, 1, 1)
+    entry = struct.pack(
+        "<BBBBHHII",
+        ico_w,
+        ico_h,
+        0,
+        0,
+        1,
+        32,
+        len(png),
+        6 + 16,
+    )
+    return header + entry + png
+
+
+def windows_ico_for_png(png_path: Path) -> Path:
+    """Write dist/icons/<stem>.ico so Nuitka can use --windows-icon-from-ico."""
+    if not png_path.is_file():
+        raise FileNotFoundError(f"Missing icon: {png_path}")
+    ico_path = DIST / "icons" / f"{png_path.stem}.ico"
+    ico_path.parent.mkdir(parents=True, exist_ok=True)
+    ico_path.write_bytes(png_bytes_to_ico(png_path.read_bytes()))
+    return ico_path
+
 
 def _build_one(name: str, mode: str) -> int:
     spec = TARGETS[name]
     entry = spec["entry"]
     if not entry.is_file():
         print(f"Missing entry point: {entry}", file=sys.stderr)
+        return 1
+    icon_png = spec["icon"]
+    if not icon_png.is_file():
+        print(f"Missing icon: {icon_png}", file=sys.stderr)
         return 1
     DIST.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -72,6 +117,13 @@ def _build_one(name: str, mode: str) -> int:
     ]
     if os.name == "nt":
         cmd.append("--msvc=latest")
+        ico = windows_ico_for_png(icon_png)
+        cmd.append(f"--windows-icon-from-ico={ico}")
+        splash = spec.get("splash")
+        if mode == "onefile" and splash and Path(splash).is_file():
+            cmd.append(f"--onefile-windows-splash-screen-image={splash}")
+    else:
+        cmd.append(f"--linux-app-icon={icon_png}")
     for plugin in spec["plugins"]:
         cmd.append(f"--enable-plugin={plugin}")
     for package in spec["include_packages"]:
@@ -100,7 +152,7 @@ def _build_one(name: str, mode: str) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Package linux-mcp-manager with Nuitka.")
+    parser = argparse.ArgumentParser(description="Package AI Remote Connections with Nuitka.")
     parser.add_argument("--mode", choices=("onefile", "standalone"), default="onefile")
     parser.add_argument(
         "--target",
