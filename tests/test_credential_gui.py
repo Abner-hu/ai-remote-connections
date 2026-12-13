@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 
 import pytest
 
@@ -107,6 +109,17 @@ def test_password_and_key_tabs_mask_secrets(isolated_vault, tmp_path):
     assert keys[0]["username"] == "deploy"
     assert keys[0]["secret_mask"] == SECRET_MASK
     assert "private_key" not in keys[0]
+
+
+def test_gui_module_does_not_import_mcp_or_paramiko():
+    script = (
+        "import sys; import linux_mcp_manager.credential_gui; "
+        "bad=[n for n in sys.modules if n=='mcp' or n.startswith('mcp.') "
+        "or n=='mcp_types' or n=='paramiko' or n.startswith('paramiko.')]; "
+        "raise SystemExit(0 if not bad else 'imported '+','.join(sorted(bad)))"
+    )
+    completed = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=False)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
 
 
 def test_gui_add_requires_secret(isolated_vault):

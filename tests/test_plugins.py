@@ -19,6 +19,30 @@ from linux_mcp_manager.server import create_server
 from linux_mcp_manager.vault import Vault, VaultError
 
 
+def test_list_plugin_states_does_not_load_impl(monkeypatch, isolated_vault):
+    from linux_mcp_manager.plugins import registry
+
+    def _fail(spec):
+        raise AssertionError(f"should not load {spec}")
+
+    monkeypatch.setattr(registry, "_load_class", _fail)
+    states = registry.list_plugin_states()
+    assert {item["id"] for item in states} == {"ssh", "telnet"}
+
+
+def test_registry_source_does_not_import_mcp_or_paramiko():
+    from pathlib import Path
+
+    text = Path(list_plugin_states.__code__.co_filename).read_text(encoding="utf-8")
+    assert "import mcp" not in text
+    assert "mcp_types" not in text
+    assert "paramiko" not in text
+    assert "importlib.import_module" in text
+    assert "from linux_mcp_manager.plugins.ssh" not in text
+    assert "from linux_mcp_manager.plugins.telnet" not in text
+    assert "from linux_mcp_manager.plugins.host" not in text
+
+
 def test_builtin_plugins_include_ssh_and_telnet():
     ids = {plugin.id for plugin in available_plugins()}
     assert ids == {"ssh", "telnet"}

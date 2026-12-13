@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
+import traceback
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QImage, QPixmap
@@ -37,6 +39,7 @@ from linux_mcp_manager.credential_ops import (
     public_summary,
     save_credential,
 )
+from linux_mcp_manager.paths import gui_crash_log_path
 from linux_mcp_manager.plugins.registry import list_plugin_states, set_plugin_enabled
 from linux_mcp_manager.totp import (
     InvalidTotp,
@@ -430,10 +433,45 @@ class CredentialWindow(QMainWindow):
             self.refresh()
 
 
+def _bring_to_front(widget: QWidget) -> None:
+    widget.show()
+    widget.raise_()
+    widget.activateWindow()
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        hwnd = int(widget.winId())
+        ctypes.windll.user32.ShowWindow(hwnd, 9)
+        ctypes.windll.user32.SetForegroundWindow(hwnd)
+    except Exception:  # noqa: BLE001
+        return
+
+
+def _write_crash_log(text: str) -> str:
+    path = gui_crash_log_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return str(path)
+
+
+def _show_crash(message: str) -> None:
+    app = QApplication.instance() or QApplication(sys.argv)
+    box = QMessageBox()
+    box.setIcon(QMessageBox.Icon.Critical)
+    box.setWindowTitle("Linux MCP Credentials")
+    box.setText("The credential window failed to start.")
+    box.setInformativeText(message[:2000])
+    box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    _bring_to_front(box)
+    box.exec()
+
+
 def _gate_window() -> bool:
-    if not is_enrolled():
-        return EnrollDialog().exec() == QDialog.DialogCode.Accepted
-    return UnlockDialog().exec() == QDialog.DialogCode.Accepted
+    dialog = EnrollDialog() if not is_enrolled() else UnlockDialog()
+    _bring_to_front(dialog)
+    return dialog.exec() == QDialog.DialogCode.Accepted
 
 
 def run() -> None:
@@ -442,12 +480,28 @@ def run() -> None:
     if not _gate_window():
         raise SystemExit(0)
     window = CredentialWindow()
-    window.show()
+    _bring_to_front(window)
     raise SystemExit(app.exec())
 
 
 def main() -> None:
-    run()
+    try:
+        run()
+    except SystemExit:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        log.exception("Credential GUI failed to start")
+        detail = f"{type(exc).__name__}: {exc}"
+        try:
+            path = _write_crash_log(f"{detail}\n\n{traceback.format_exc()}")
+            detail = f"{detail}\n\nLog: {path}"
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            _show_crash(detail)
+        except Exception:  # noqa: BLE001
+            pass
+        raise SystemExit(1) from exc
 
 
 if __name__ == "__main__":

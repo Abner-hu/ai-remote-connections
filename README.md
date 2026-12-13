@@ -64,7 +64,9 @@ pip install -e ".[gui]"
 python -m linux_mcp_manager.credential_gui
 ```
 
-After Nuitka:
+After Nuitka, **double-click** `dist\linux-mcp-credentials.exe`. A splash may appear while the onefile build unpacks, then the TOTP window. If startup fails, a message box is shown and a log is written to `%APPDATA%\linux-mcp-manager\gui-crash.log` (no secrets).
+
+`dist\linux-mcp-manager.exe` is the stdio MCP server. Double-clicking it looks like nothing happens — that is expected; an AI client must launch it.
 
 ```powershell
 C:\Projects\ai-linux-server-manager\dist\linux-mcp-credentials.exe

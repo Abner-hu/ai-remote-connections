@@ -37,10 +37,11 @@ TARGETS = {
         "nofollow": ["pytest", "nuitka", "pygments", "tkinter", "IPython", "PySide6", "PyQt6"],
     },
     "credentials": {
-        "entry": SRC / "linux_mcp_manager" / "credential_gui.py",
+        "entry": SRC / "linux_mcp_manager" / "gui_launch.py",
         "filename": "linux-mcp-credentials.exe",
         "console": "disable",
         "icon": ICON_DIR / "secure.png",
+        "splash": ICON_DIR / "secure.png",
         "plugins": ["pyside6"],
         "include_packages": [
             "linux_mcp_manager",
@@ -118,6 +119,9 @@ def _build_one(name: str, mode: str) -> int:
         cmd.append("--msvc=latest")
         ico = windows_ico_for_png(icon_png)
         cmd.append(f"--windows-icon-from-ico={ico}")
+        splash = spec.get("splash")
+        if mode == "onefile" and splash and Path(splash).is_file():
+            cmd.append(f"--onefile-windows-splash-screen-image={splash}")
     else:
         cmd.append(f"--linux-app-icon={icon_png}")
     for plugin in spec["plugins"]:

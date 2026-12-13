@@ -5,12 +5,9 @@ from __future__ import annotations
 import socket
 from typing import Any
 
-from mcp_types import ToolAnnotations
-
 from linux_mcp_manager.audit import record_event
 from linux_mcp_manager.endpoint import resolve_endpoint
 from linux_mcp_manager.plugins.base import ProtocolError, ProtocolPlugin
-from linux_mcp_manager.plugins.host import gated_record, raise_tool
 from linux_mcp_manager.redact import redact_text, secrets_from_record
 
 DEFAULT_TIMEOUT = 20
@@ -139,6 +136,10 @@ class TelnetPlugin(ProtocolPlugin):
     default_port = 23
 
     def register_mcp_tools(self, mcp: Any) -> None:
+        from mcp_types import ToolAnnotations
+
+        from linux_mcp_manager.plugins.host import gated_record, raise_tool
+
         @mcp.tool(
             name="telnet_test",
             description="Open a Telnet connection with a stored credential. Requires totp. No secrets.",

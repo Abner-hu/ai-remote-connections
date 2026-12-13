@@ -1,22 +1,13 @@
-"""SSH protocol plugin. Wraps existing Paramiko ops; results never include secrets."""
+"""SSH protocol plugin. Wraps existing Paramiko ops; results never include secrets.
+
+MCP/Paramiko are imported only when tools are registered so the Qt GUI can start.
+"""
 
 from __future__ import annotations
 
 from typing import Any
 
-from mcp_types import ToolAnnotations
-
 from linux_mcp_manager.plugins.base import ProtocolPlugin
-from linux_mcp_manager.plugins.host import gated_record, raise_tool
-from linux_mcp_manager.ssh_ops import (
-    disk_usage,
-    list_processes,
-    list_services,
-    memory_usage,
-    read_file,
-    run_command,
-    test_connection,
-)
 
 
 class SshPlugin(ProtocolPlugin):
@@ -27,6 +18,19 @@ class SshPlugin(ProtocolPlugin):
     default_port = 22
 
     def register_mcp_tools(self, mcp: Any) -> None:
+        from mcp_types import ToolAnnotations
+
+        from linux_mcp_manager.plugins.host import gated_record, raise_tool
+        from linux_mcp_manager.ssh_ops import (
+            disk_usage,
+            list_processes,
+            list_services,
+            memory_usage,
+            read_file,
+            run_command,
+            test_connection,
+        )
+
         @mcp.tool(
             name="ssh_test",
             description="Connect with a stored credential over SSH. Requires totp (Google Authenticator). No secrets.",
@@ -39,8 +43,8 @@ class SshPlugin(ProtocolPlugin):
                     return prompt
                 assert record is not None
                 return test_connection(record)
-            except Exception as exc:  # noqa: BLE001
-                raise_tool(exc)
+            except Exception as extra:  # noqa: BLE001
+                raise_tool(extra)
                 raise
 
         @mcp.tool(

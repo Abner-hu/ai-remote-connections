@@ -48,3 +48,7 @@ def totp_secret_path() -> Path:
 
 def plugins_state_path() -> Path:
     return data_dir() / "plugins.json"
+
+
+def gui_crash_log_path() -> Path:
+    return data_dir() / "gui-crash.log"
