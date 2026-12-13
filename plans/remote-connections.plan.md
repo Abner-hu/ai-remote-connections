@@ -1,5 +1,5 @@
 ---
-name: Linux MCP Manager
+name: Remote Connections
 overview: Build a stdio Python MCP server in the existing empty checkout at c:\Projects\ai-linux-server-manager. Credentials live in this product's encrypted vault (not chat or MCP client config). Expose Linux SSH ops tools, add a Nuitka Windows exe build path, and document Cursor plus Codex wiring.
 todos:
   - id: vault
@@ -19,13 +19,13 @@ todos:
     status: completed
 ---
 
-# Linux MCP Manager
+# Remote Connections
 
 ## What this is
 
 A **local MCP server** that AI clients (Cursor, Codex, and other stdio MCP hosts) can launch. It talks to **your** Linux servers over SSH using **named credentials stored only in this product's vault**.
 
-Implemented in `c:\Projects\ai-linux-server-manager` (the folder was empty; no git remote). Nuitka onefile exe verified over stdio. Do not invent a GitHub repository.
+Implemented in `c:\Projects\remote_connections` (the folder was empty; no git remote). Nuitka onefile exe verified over stdio. Do not invent a GitHub repository.
 
 ## Product rules
 
@@ -43,7 +43,7 @@ AI client (Cursor / Codex / similar)
 linux-mcp-manager  (Python, or Nuitka .exe)
         |  named credential
         v
-Encrypted vault  (%APPDATA%\linux-mcp-manager\)
+Encrypted vault  (%APPDATA%\remote-connections\)
         |
         v
 SSH (Paramiko)  -->  your Linux hosts
