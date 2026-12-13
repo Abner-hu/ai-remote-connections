@@ -68,7 +68,7 @@ pip install -e ".[gui]"
 python -m linux_mcp_manager.credential_gui
 ```
 
-After Nuitka, **double-click** `dist\linux-mcp-credentials.exe`. A splash may appear while the onefile build unpacks, then the TOTP window. If startup fails, a message box is shown and a log is written to `%APPDATA%\linux-mcp-manager\gui-crash.log` (no secrets).
+After Nuitka, **double-click** `dist\linux-mcp-credentials.exe`. A splash may appear while the onefile build unpacks; it is closed as soon as the TOTP or main window is ready so only that window stays. If startup fails, a message box is shown and a log is written to `%APPDATA%\linux-mcp-manager\gui-crash.log` (no secrets).
 
 `dist\linux-mcp-manager.exe` is the stdio MCP server. Double-clicking it looks like nothing happens — that is expected; an AI client must launch it.
 
@@ -200,7 +200,7 @@ Two onefile binaries (built separately). Windows file icons come from `icon\`:
 | Exe | Role | Icon |
 | --- | --- | --- |
 | `dist\linux-mcp-manager.exe` | Stdio MCP server for Cursor/Codex (console) | `icon\mcp.png` |
-| `dist\linux-mcp-credentials.exe` | Qt6 (PySide6) credential window (no console). TOTP enroll/unlock, then 密码 / 密钥 / 插件 / 连接 tabs. Same vault. | `icon\secure.png` |
+| `dist\linux-mcp-credentials.exe` | Qt6 (PySide6) credential window (no console). TOTP enroll/unlock, then 密码 / 密钥 / 插件 / 连接 tabs. Same vault. Onefile splash closes when the UI is ready. | `icon\secure.png` |
 
 Build only one:
 

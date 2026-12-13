@@ -228,3 +228,25 @@ def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monk
     window.close()
     dialog.close()
     app.processEvents()
+
+
+def test_showing_main_window_closes_onefile_splash(isolated_vault, monkeypatch, tmp_path):
+    pytest.importorskip("PySide6.QtWidgets")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    import tempfile
+
+    from PySide6.QtWidgets import QApplication
+
+    from linux_mcp_manager.credential_gui import CredentialWindow, _bring_to_front
+
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setenv("NUITKA_ONEFILE_PARENT", "99")
+    splash = tmp_path / "onefile_99_splash_feedback.tmp"
+    splash.write_text("splash", encoding="ascii")
+    app = QApplication.instance() or QApplication(["linux-mcp-test"])
+    window = CredentialWindow(vault=Vault())
+    _bring_to_front(window)
+    app.processEvents()
+    assert not splash.exists()
+    window.close()
+    app.processEvents()

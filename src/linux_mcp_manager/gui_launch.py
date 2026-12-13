@@ -4,7 +4,29 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 import traceback
+from pathlib import Path
+
+
+def dismiss_onefile_splash() -> None:
+    """Close Nuitka's onefile splash so it does not stay over the Qt window.
+
+    Nuitka keeps the splash until this temp file is deleted. Safe to call more
+    than once and when not running as a onefile build.
+    """
+    raw = os.environ.get("NUITKA_ONEFILE_PARENT", "").strip()
+    if not raw:
+        return
+    try:
+        parent = int(raw)
+    except ValueError:
+        return
+    path = Path(tempfile.gettempdir()) / f"onefile_{parent}_splash_feedback.tmp"
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def _native_error(title: str, message: str) -> None:
@@ -23,6 +45,7 @@ def main() -> None:
     try:
         from linux_mcp_manager.credential_gui import main as gui_main
 
+        dismiss_onefile_splash()
         gui_main()
     except SystemExit:
         raise
@@ -37,6 +60,7 @@ def main() -> None:
             text += f"\nLog: {path}"
         except Exception:  # noqa: BLE001
             pass
+        dismiss_onefile_splash()
         _native_error("Linux MCP Credentials", "The credential window failed to start.\n\n" + text[:1500])
         raise SystemExit(1) from extra
 

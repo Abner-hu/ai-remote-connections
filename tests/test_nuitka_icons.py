@@ -54,3 +54,30 @@ def test_missing_png_rejected():
         assert "PNG" in str(exc)
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_dismiss_onefile_splash_deletes_feedback_file(tmp_path, monkeypatch):
+    import tempfile
+
+    from linux_mcp_manager.gui_launch import dismiss_onefile_splash
+
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setenv("NUITKA_ONEFILE_PARENT", "4242")
+    splash = tmp_path / "onefile_4242_splash_feedback.tmp"
+    splash.write_text("splash", encoding="ascii")
+    dismiss_onefile_splash()
+    assert not splash.exists()
+    dismiss_onefile_splash()
+
+
+def test_dismiss_onefile_splash_noop_without_parent(tmp_path, monkeypatch):
+    import tempfile
+
+    from linux_mcp_manager.gui_launch import dismiss_onefile_splash
+
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.delenv("NUITKA_ONEFILE_PARENT", raising=False)
+    leftover = tmp_path / "onefile_1_splash_feedback.tmp"
+    leftover.write_text("keep", encoding="ascii")
+    dismiss_onefile_splash()
+    assert leftover.exists()

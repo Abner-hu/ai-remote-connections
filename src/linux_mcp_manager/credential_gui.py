@@ -53,6 +53,7 @@ from linux_mcp_manager.credential_ops import (
     public_summary,
     save_credential,
 )
+from linux_mcp_manager.gui_launch import dismiss_onefile_splash
 from linux_mcp_manager.paths import gui_crash_log_path
 from linux_mcp_manager.plugins.registry import list_plugin_states, set_plugin_enabled
 from linux_mcp_manager.totp import (
@@ -647,6 +648,7 @@ class CredentialWindow(QMainWindow):
 
 
 def _bring_to_front(widget: QWidget) -> None:
+    dismiss_onefile_splash()
     widget.show()
     widget.raise_()
     widget.activateWindow()
@@ -690,12 +692,14 @@ def _gate_window() -> bool:
 def run() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr)
     app = QApplication.instance() or QApplication(sys.argv)
+    dismiss_onefile_splash()
     write_gui_lock()
     try:
         if not _gate_window():
             raise SystemExit(0)
         window = CredentialWindow()
         _bring_to_front(window)
+        dismiss_onefile_splash()
         raise SystemExit(app.exec())
     finally:
         clear_gui_lock()
