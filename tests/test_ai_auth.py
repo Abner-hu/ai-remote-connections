@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from linux_mcp_manager.libs.ai_auth import (
+from remote_connections.libs.ai_auth import (
     GRANT_MULTI,
     GRANT_ONCE,
     KIND_GRANT_AND_TOTP,
@@ -18,8 +18,8 @@ from linux_mcp_manager.libs.ai_auth import (
     write_reply,
     write_request,
 )
-from linux_mcp_manager.libs.paths import grants_path, history_path, pending_dir
-from linux_mcp_manager.libs.totp import current_code, reset_totp_cache
+from remote_connections.libs.paths import grants_path, history_path, pending_dir
+from remote_connections.libs.totp import current_code, reset_totp_cache
 
 RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
 

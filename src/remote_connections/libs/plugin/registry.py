@@ -10,11 +10,11 @@ import json
 import logging
 from typing import Any
 
-from linux_mcp_manager.libs.paths import plugins_state_path
-from linux_mcp_manager.libs.plugin.base import ProtocolPlugin
-from linux_mcp_manager.libs.vault import VaultError
+from remote_connections.libs.paths import plugins_state_path
+from remote_connections.libs.plugin.base import ProtocolPlugin
+from remote_connections.libs.vault import VaultError
 
-log = logging.getLogger("linux_mcp_manager.plugins")
+log = logging.getLogger("remote_connections.plugins")
 
 # Metadata only. Implementation modules are imported when MCP tools are registered.
 PLUGIN_CATALOG: tuple[dict[str, Any], ...] = (
@@ -24,7 +24,7 @@ PLUGIN_CATALOG: tuple[dict[str, Any], ...] = (
         "description": "Connect to Linux hosts over SSH (test, run, processes, services, disk, memory, file read).",
         "default_enabled": True,
         "default_port": 22,
-        "impl": "linux_mcp_manager.plugins.ssh:SshPlugin",
+        "impl": "remote_connections.plugins.ssh:SshPlugin",
     },
     {
         "id": "telnet",
@@ -32,7 +32,7 @@ PLUGIN_CATALOG: tuple[dict[str, Any], ...] = (
         "description": "Connect over Telnet (test banner, send a command). Same load path as SSH.",
         "default_enabled": True,
         "default_port": 23,
-        "impl": "linux_mcp_manager.plugins.telnet:TelnetPlugin",
+        "impl": "remote_connections.plugins.telnet:TelnetPlugin",
     },
 )
 

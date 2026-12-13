@@ -11,9 +11,9 @@ from typing import Protocol
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
-from linux_mcp_manager.libs.paths import dpapi_key_path, vault_meta_path
+from remote_connections.libs.paths import dpapi_key_path, vault_meta_path
 
-log = logging.getLogger("linux_mcp_manager")
+log = logging.getLogger("remote_connections")
 
 KEYRING_SERVICE = "linux-mcp-manager"
 KEYRING_USER = "vault-key"

@@ -5,10 +5,10 @@ from __future__ import annotations
 import socket
 from typing import Any
 
-from linux_mcp_manager.libs.audit import record_event
-from linux_mcp_manager.libs.endpoint import resolve_endpoint
-from linux_mcp_manager.libs.plugin.base import ProtocolError, ProtocolPlugin
-from linux_mcp_manager.libs.redact import redact_text, secrets_from_record
+from remote_connections.libs.audit import record_event
+from remote_connections.libs.endpoint import resolve_endpoint
+from remote_connections.libs.plugin.base import ProtocolError, ProtocolPlugin
+from remote_connections.libs.redact import redact_text, secrets_from_record
 
 DEFAULT_TIMEOUT = 20
 MAX_OUTPUT_BYTES = 32_768
@@ -138,7 +138,7 @@ class TelnetPlugin(ProtocolPlugin):
     def register_mcp_tools(self, mcp: Any) -> None:
         from mcp_types import ToolAnnotations
 
-        from linux_mcp_manager.libs.plugin.host import gated_record, raise_tool
+        from remote_connections.libs.plugin.host import gated_record, raise_tool
 
         @mcp.tool(
             name="telnet_test",

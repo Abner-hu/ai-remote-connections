@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from linux_mcp_manager.libs.server import create_server
-from linux_mcp_manager.libs.vault import Vault
+from remote_connections.libs.server import create_server
+from remote_connections.libs.vault import Vault
 
 
 EXPECTED_TOOLS = {
@@ -80,7 +80,7 @@ async def test_ssh_test_prompts_when_totp_not_enrolled(isolated_vault):
 
 @pytest.mark.anyio
 async def test_ssh_test_waits_on_credential_window(isolated_vault, monkeypatch):
-    from linux_mcp_manager.libs.totp import reset_totp_cache
+    from remote_connections.libs.totp import reset_totp_cache
 
     monkeypatch.setenv("LINUX_MCP_TOTP_SECRET", "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
     reset_totp_cache()
@@ -95,13 +95,13 @@ async def test_ssh_test_waits_on_credential_window(isolated_vault, monkeypatch):
 
 @pytest.mark.anyio
 async def test_ssh_test_ignores_chat_totp_and_uses_gui_reply(isolated_vault, monkeypatch):
-    from linux_mcp_manager.libs.totp import reset_totp_cache
+    from remote_connections.libs.totp import reset_totp_cache
 
     monkeypatch.setenv("LINUX_MCP_TOTP_SECRET", "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
     reset_totp_cache()
     Vault().add(name="lab", host="127.0.0.1", username="lab", password="lab-password-value")
     monkeypatch.setattr(
-        "linux_mcp_manager.libs.ai_auth.wait_for_reply",
+        "remote_connections.libs.ai_auth.wait_for_reply",
         lambda _request_id, _timeout: {
             "ok": True,
             "grant_mode": "once",
@@ -110,7 +110,7 @@ async def test_ssh_test_ignores_chat_totp_and_uses_gui_reply(isolated_vault, mon
         },
     )
     monkeypatch.setattr(
-        "linux_mcp_manager.libs.ssh_ops.test_connection",
+        "remote_connections.libs.ssh_ops.test_connection",
         lambda record: {
             "ok": True,
             "connected": True,

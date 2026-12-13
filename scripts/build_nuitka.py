@@ -17,14 +17,14 @@ ICON_DIR = ROOT / "icon"
 
 TARGETS = {
     "mcp": {
-        "entry": SRC / "linux_mcp_manager" / "remote-connections.py",
+        "entry": SRC / "remote_connections" / "remote-connections.py",
         "filename": "remote-connections.exe",
         "console": "force",
         "icon": ICON_DIR / "mcp.png",
         "plugins": [],
         "include_modules": [],
         "include_packages": [
-            "linux_mcp_manager",
+            "remote_connections",
             "mcp",
             "mcp.server",
             "keyring",
@@ -37,14 +37,14 @@ TARGETS = {
         "nofollow": ["pytest", "nuitka", "pygments", "tkinter", "IPython", "PySide6", "PyQt6"],
     },
     "credentials": {
-        "entry": SRC / "linux_mcp_manager" / "authentication.py",
+        "entry": SRC / "remote_connections" / "authentication.py",
         "filename": "authentication.exe",
         "console": "disable",
         "icon": ICON_DIR / "secure.png",
         "splash": ICON_DIR / "secure.png",
         "plugins": ["pyside6"],
         "include_packages": [
-            "linux_mcp_manager",
+            "remote_connections",
             "keyring",
             "keyring.backends",
             "cryptography",

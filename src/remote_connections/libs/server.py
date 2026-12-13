@@ -9,12 +9,12 @@ from typing import Any
 from mcp.server import MCPServer
 from mcp_types import ToolAnnotations
 
-from linux_mcp_manager import GUI_EXE_NAME, GUI_NAME, MCP_SERVER_ID, PRODUCT_NAME, __version__
-from linux_mcp_manager.libs.plugin.host import get_vault, raise_tool
-from linux_mcp_manager.libs.plugin.registry import iter_enabled, list_plugin_states, set_plugin_enabled
-from linux_mcp_manager.libs.totp import CODE_DIGITS, PERIOD_SECONDS, is_enrolled
+from remote_connections import GUI_EXE_NAME, GUI_NAME, MCP_SERVER_ID, PRODUCT_NAME, __version__
+from remote_connections.libs.plugin.host import get_vault, raise_tool
+from remote_connections.libs.plugin.registry import iter_enabled, list_plugin_states, set_plugin_enabled
+from remote_connections.libs.totp import CODE_DIGITS, PERIOD_SECONDS, is_enrolled
 
-log = logging.getLogger("linux_mcp_manager")
+log = logging.getLogger("remote_connections")
 
 INSTRUCTIONS = f"""
 {PRODUCT_NAME} talks to Linux hosts using named credentials stored in a

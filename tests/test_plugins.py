@@ -6,21 +6,21 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from linux_mcp_manager.libs.plugin.base import ProtocolError
-from linux_mcp_manager.libs.plugin.registry import (
+from remote_connections.libs.plugin.base import ProtocolError
+from remote_connections.libs.plugin.registry import (
     available_plugins,
     iter_enabled,
     list_plugin_states,
     set_plugin_enabled,
 )
-from linux_mcp_manager.plugins.ssh import SshPlugin
-from linux_mcp_manager.plugins.telnet import TelnetPlugin, probe_connection
-from linux_mcp_manager.libs.server import create_server
-from linux_mcp_manager.libs.vault import Vault, VaultError
+from remote_connections.plugins.ssh import SshPlugin
+from remote_connections.plugins.telnet import TelnetPlugin, probe_connection
+from remote_connections.libs.server import create_server
+from remote_connections.libs.vault import Vault, VaultError
 
 
 def test_list_plugin_states_does_not_load_impl(monkeypatch, isolated_vault):
-    from linux_mcp_manager.libs.plugin import registry
+    from remote_connections.libs.plugin import registry
 
     def _fail(spec):
         raise AssertionError(f"should not load {spec}")
@@ -38,15 +38,15 @@ def test_registry_source_does_not_import_mcp_or_paramiko():
     assert "mcp_types" not in text
     assert "paramiko" not in text
     assert "importlib.import_module" in text
-    assert "from linux_mcp_manager.plugins.ssh" not in text
-    assert "from linux_mcp_manager.plugins.telnet" not in text
-    assert "from linux_mcp_manager.libs.plugin.host" not in text
+    assert "from remote_connections.plugins.ssh" not in text
+    assert "from remote_connections.plugins.telnet" not in text
+    assert "from remote_connections.libs.plugin.host" not in text
 
 
 def test_plugins_package_only_contains_protocol_impls():
     from pathlib import Path
 
-    import linux_mcp_manager.plugins as pkg
+    import remote_connections.plugins as pkg
 
     names = {path.name for path in Path(pkg.__file__).resolve().parent.glob("*.py")}
     assert names == {"__init__.py", "ssh.py", "telnet.py"}
@@ -121,7 +121,7 @@ def test_telnet_test_connects_and_redacts(isolated_vault):
         def __exit__(self, *_exc) -> None:
             return None
 
-    with patch("linux_mcp_manager.plugins.telnet.socket.create_connection", return_value=FakeSock()):
+    with patch("remote_connections.plugins.telnet.socket.create_connection", return_value=FakeSock()):
         payload = probe_connection(record)
     dumped = json.dumps(payload)
     assert payload["ok"] is True
@@ -143,7 +143,7 @@ def test_telnet_uses_port_23_for_ssh_url_credentials():
         sock.__exit__.return_value = None
         return sock
 
-    with patch("linux_mcp_manager.plugins.telnet.socket.create_connection", side_effect=fake_connect):
+    with patch("remote_connections.plugins.telnet.socket.create_connection", side_effect=fake_connect):
         payload = probe_connection(record)
     assert captured["address"][0] == "192.168.65.100"
     assert captured["address"][1] == 23
@@ -153,7 +153,7 @@ def test_telnet_uses_port_23_for_ssh_url_credentials():
 def test_telnet_error_is_protocol_error():
     record = {"name": "x", "host": "127.0.0.1", "url": "telnet://127.0.0.1:1", "username": "u"}
     with patch(
-        "linux_mcp_manager.plugins.telnet.socket.create_connection",
+        "remote_connections.plugins.telnet.socket.create_connection",
         side_effect=socket.error("refused"),
     ):
         with pytest.raises(ProtocolError, match="refused"):

@@ -18,7 +18,7 @@ GUI_EXE_NAME = "authentication.exe"
 
 def load_remote_connections() -> ModuleType:
     """Load remote-connections.py (hyphenated filename is not an importable module)."""
-    name = "linux_mcp_manager.remote_connections"
+    name = "remote_connections.remote_connections"
     existing = sys.modules.get(name)
     if existing is not None:
         return existing

@@ -134,7 +134,7 @@ Python (after `pip install -e .` in the venv):
   "mcpServers": {
     "remote-connections": {
       "command": "C:\\Projects\\ai-linux-server-manager\\.venv\\Scripts\\python.exe",
-      "args": ["-m", "linux_mcp_manager"]
+      "args": ["-m", "remote_connections"]
     }
   }
 }

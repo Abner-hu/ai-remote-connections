@@ -12,10 +12,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from linux_mcp_manager import GUI_EXE_NAME, GUI_NAME
-from linux_mcp_manager.libs.audit import record_event
-from linux_mcp_manager.libs.paths import grants_path, gui_lock_path, history_path, pending_dir
-from linux_mcp_manager.libs.totp import is_enrolled
+from remote_connections import GUI_EXE_NAME, GUI_NAME
+from remote_connections.libs.audit import record_event
+from remote_connections.libs.paths import grants_path, gui_lock_path, history_path, pending_dir
+from remote_connections.libs.totp import is_enrolled
 
 GRANT_ONCE = "once"
 GRANT_MULTI = "multi"
@@ -352,7 +352,7 @@ def try_launch_gui() -> None:
             cmd = [str(path)]
             break
     if cmd is None:
-        cmd = [sys.executable, "-m", "linux_mcp_manager.authentication"]
+        cmd = [sys.executable, "-m", "remote_connections.authentication"]
     try:
         subprocess.Popen(cmd, close_fds=True, creationflags=creation, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError:

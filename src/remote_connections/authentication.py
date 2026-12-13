@@ -43,7 +43,7 @@ def _native_error(title: str, message: str) -> None:
 
 def main() -> None:
     try:
-        from linux_mcp_manager.libs.credential_gui import main as gui_main
+        from remote_connections.libs.credential_gui import main as gui_main
 
         dismiss_onefile_splash()
         gui_main()
@@ -52,7 +52,7 @@ def main() -> None:
     except Exception as extra:  # noqa: BLE001
         text = f"{type(extra).__name__}: {extra}\n\n{traceback.format_exc()}"
         try:
-            from linux_mcp_manager.libs.paths import gui_crash_log_path
+            from remote_connections.libs.paths import gui_crash_log_path
 
             path = gui_crash_log_path()
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -61,7 +61,7 @@ def main() -> None:
         except Exception:  # noqa: BLE001
             pass
         dismiss_onefile_splash()
-        from linux_mcp_manager import GUI_NAME
+        from remote_connections import GUI_NAME
 
         _native_error(GUI_NAME, "The credential window failed to start.\n\n" + text[:1500])
         raise SystemExit(1) from extra

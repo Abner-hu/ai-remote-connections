@@ -11,13 +11,13 @@ from typing import Any
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from linux_mcp_manager.libs.audit import record_event
-from linux_mcp_manager.libs.endpoint import resolve_endpoint
-from linux_mcp_manager.libs.key_store import KeyStore, default_key_store
-from linux_mcp_manager.libs.paths import vault_meta_path, vault_path
-from linux_mcp_manager.libs.redact import public_credential
+from remote_connections.libs.audit import record_event
+from remote_connections.libs.endpoint import resolve_endpoint
+from remote_connections.libs.key_store import KeyStore, default_key_store
+from remote_connections.libs.paths import vault_meta_path, vault_path
+from remote_connections.libs.redact import public_credential
 
-log = logging.getLogger("linux_mcp_manager")
+log = logging.getLogger("remote_connections")
 
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 VAULT_VERSION = 1

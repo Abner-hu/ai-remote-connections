@@ -15,7 +15,7 @@ async def test_stdio_initialize_and_credentials_hide_secrets(isolated_vault, mon
     monkeypatch.setenv("LINUX_MCP_KEY_STORE", "memory")
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "linux_mcp_manager"],
+        args=["-m", "remote_connections"],
         env={
             "LINUX_MCP_DATA_DIR": str(isolated_vault),
             "LINUX_MCP_KEY_STORE": "memory",

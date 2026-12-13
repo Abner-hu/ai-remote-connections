@@ -7,9 +7,9 @@ import json
 import sys
 from getpass import getpass
 
-from linux_mcp_manager import MCP_SERVER_ID, PRODUCT_NAME
-from linux_mcp_manager.libs.audit import record_event
-from linux_mcp_manager.libs.vault import Vault, VaultError
+from remote_connections import MCP_SERVER_ID, PRODUCT_NAME
+from remote_connections.libs.audit import record_event
+from remote_connections.libs.vault import Vault, VaultError
 
 
 def run_cli(argv: list[str] | None = None) -> int:
@@ -82,7 +82,7 @@ def _add(vault: Vault, args: argparse.Namespace) -> int:
 def main() -> None:
     if len(sys.argv) > 1:
         raise SystemExit(run_cli(sys.argv[1:]))
-    from linux_mcp_manager.libs.server import run
+    from remote_connections.libs.server import run
 
     run()
 
