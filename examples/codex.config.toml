@@ -3,6 +3,6 @@
 
 [mcp_servers.remote-connections]
 command = "C:\\Projects\\ai-linux-server-manager\\.venv\\Scripts\\python.exe"
-args = ["-m", "linux_mcp_manager"]
+args = ["-m", "remote_connections"]
 startup_timeout_sec = 30
 tool_timeout_sec = 90
