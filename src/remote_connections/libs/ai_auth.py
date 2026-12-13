@@ -343,8 +343,8 @@ def try_launch_gui() -> None:
         Path(sys.executable).resolve().parent / GUI_EXE_NAME,
         here / GUI_EXE_NAME,
         here.parent / GUI_EXE_NAME,
-        Path(sys.executable).resolve().parent / "linux-mcp-credentials.exe",
-        here / "linux-mcp-credentials.exe",
+        Path(sys.executable).resolve().parent / "remote-connections.exe",
+        here / "remote-connections.exe",
     ]
     cmd: list[str] | None = None
     for path in candidates:

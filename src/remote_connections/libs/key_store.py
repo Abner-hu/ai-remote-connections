@@ -15,7 +15,7 @@ from remote_connections.libs.paths import dpapi_key_path, vault_meta_path
 
 log = logging.getLogger("remote_connections")
 
-KEYRING_SERVICE = "linux-mcp-manager"
+KEYRING_SERVICE = "remote-connections"
 KEYRING_USER = "vault-key"
 
 
@@ -92,7 +92,7 @@ class DpapiKeyStore:
             _desc, data = win32crypt.CryptUnprotectData(blob, None, None, None, 0)
             return data
         key = Fernet.generate_key()
-        blob = win32crypt.CryptProtectData(key, "linux-mcp-manager-vault", None, None, None, 0)
+        blob = win32crypt.CryptProtectData(key, "remote-connections-vault", None, None, None, 0)
         path.write_bytes(blob)
         try:
             path.chmod(0o600)

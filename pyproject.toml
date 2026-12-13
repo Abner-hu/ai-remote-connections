@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "linux-mcp-manager"
+name = "remote-connections"
 version = "0.1.0"
 description = "AI Remote Connections: stdio MCP server for Linux SSH operations with an independent encrypted credential vault."
 readme = "README.md"
@@ -24,10 +24,8 @@ build = ["nuitka>=2.5", "ordered-set>=4.1", "zstandard>=0.23", "PySide6-Essentia
 dev = ["pytest>=8", "PySide6-Essentials>=6.6"]
 
 [project.scripts]
-remote-connections = "linux_mcp_manager.__main__:main"
-authentication = "linux_mcp_manager.authentication:main"
-linux-mcp-manager = "linux_mcp_manager.__main__:main"
-linux-mcp-credentials = "linux_mcp_manager.authentication:main"
+remote-connections = "remote_connections.__main__:main"
+authentication = "remote_connections.authentication:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

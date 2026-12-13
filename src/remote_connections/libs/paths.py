@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-APP_NAME = "linux-mcp-manager"
+APP_NAME = "remote-connections"
 
 
 def data_dir() -> Path:
@@ -17,7 +17,7 @@ def data_dir() -> Path:
         if base:
             path = Path(base) / APP_NAME
         else:
-            path = Path.home() / ".linux-mcp-manager"
+            path = Path.home() / ".remote-connections"
     path.mkdir(parents=True, exist_ok=True)
     return path
 

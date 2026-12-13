@@ -77,13 +77,13 @@ Logs go to **stderr** only so stdio MCP stays intact.
 User asked for “Nuita”; this means **Nuitka**.
 
 - Script: `scripts/build_nuitka.ps1`
-- Output: `dist/linux-mcp-manager.exe` (onefile standalone Windows exe)
+- Output: `dist/remote-connections.exe` (onefile standalone Windows exe)
 - MCP clients run that exe with no extra Python install
 
 ## Client wiring
 
 - Cursor: project `.cursor/mcp.json` and a root `mcp.json` snippet; global `~/.cursor/mcp.json` documented in README
-- Codex: `examples/codex.config.toml` for `~/.codex/config.toml` (`[mcp_servers.linux-mcp-manager]`)
+- Codex: `examples/codex.config.toml` for `~/.codex/config.toml` (`[mcp_servers.remote-connections]`)
 - Snippets use `command` + `args` only. **No passwords, keys, or passphrases in client config.**
 
 ## Git
