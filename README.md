@@ -153,7 +153,7 @@ Nuitka exe (after the build below):
 }
 ```
 
-Ready-made files: `examples/cursor.mcp.json`, `examples/cursor.mcp.nuitka.json`.
+Ready-made files: `examples/cursor.mcp.json`, `examples/cursor.mcp.nuitka.json`, `examples/cursor.mcp.msi.json`.
 
 ## Codex
 
@@ -177,7 +177,7 @@ startup_timeout_sec = 60
 tool_timeout_sec = 90
 ```
 
-Ready-made files: `examples/codex.config.toml`, `examples/codex.config.nuitka.toml`.
+Ready-made files: `examples/codex.config.toml`, `examples/codex.config.nuitka.toml`, `examples/codex.config.msi.toml`.
 
 Other stdio MCP hosts use the same pattern: `command` plus `args`, no secrets in the file.
 
@@ -217,6 +217,64 @@ Folder form instead of a single file:
 
 ```powershell
 python scripts\build_nuitka.py --mode standalone
+```
+
+## MSI installer (Windows)
+
+Packages the two Nuitka exes into a per-machine installer. Default directory: `C:\Program Files\AI Remote Connections`. Requires **WiX Toolset v4+** (the `wix` CLI; v6 works). Install if needed:
+
+```powershell
+winget install --id WiXToolset.WiX --source winget
+# or: dotnet tool install -g wix
+```
+
+Build the exes first (skip if `dist\remote-connections.exe` and `dist\authentication.exe` already exist), then the MSI:
+
+```powershell
+cd C:\Projects\ai-linux-server-manager
+.\scripts\build_nuitka.ps1
+.\scripts\build_msi.ps1
+```
+
+Equivalent:
+
+```powershell
+python scripts\build_msi.py
+python scripts\build_msi.py --with-nuitka
+```
+
+Output: `dist\AI-Remote-Connections-<version>.msi` (version comes from `pyproject.toml`). Shortcut icons use `icon\secure.png`. The MSI is x64, `Scope=perMachine` (needs Administrator).
+
+Install / uninstall:
+
+```powershell
+msiexec /i dist\AI-Remote-Connections-0.1.0.msi /qn
+msiexec /x dist\AI-Remote-Connections-0.1.0.msi /qn
+```
+
+Or use **Apps and Features**. Uninstall removes Program Files and the Start Menu shortcut for `authentication.exe`. It does **not** delete the user vault (`%APPDATA%\linux-mcp-manager` or `%APPDATA%\remote-connections`), `ops.log`, TOTP enrollment, or grants.
+
+Point Cursor at the installed MCP exe (`examples/cursor.mcp.msi.json`):
+
+```json
+{
+  "mcpServers": {
+    "remote-connections": {
+      "command": "C:\\Program Files\\AI Remote Connections\\remote-connections.exe",
+      "args": []
+    }
+  }
+}
+```
+
+Codex (`examples/codex.config.msi.toml`):
+
+```toml
+[mcp_servers.remote-connections]
+command = "C:\\Program Files\\AI Remote Connections\\remote-connections.exe"
+args = []
+startup_timeout_sec = 60
+tool_timeout_sec = 90
 ```
 
 ## Tools

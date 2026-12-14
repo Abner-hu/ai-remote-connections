@@ -33,7 +33,13 @@ def test_mcp_server_id_and_instructions_use_new_names():
 
 
 def test_mcp_json_uses_remote_connections():
-    for rel in ("mcp.json", ".cursor/mcp.json", "examples/cursor.mcp.json", "examples/cursor.mcp.nuitka.json"):
+    for rel in (
+        "mcp.json",
+        ".cursor/mcp.json",
+        "examples/cursor.mcp.json",
+        "examples/cursor.mcp.nuitka.json",
+        "examples/cursor.mcp.msi.json",
+    ):
         payload = json.loads((ROOT / rel).read_text(encoding="utf-8"))
         assert "remote-connections" in payload["mcpServers"]
         assert "linux-mcp-manager" not in payload["mcpServers"]

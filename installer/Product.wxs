@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Per-machine MSI. Uninstall must not delete %APPDATA%\linux-mcp-manager, %APPDATA%\remote-connections, or ops.log. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="AI Remote Connections"
+      Manufacturer="Hu Abner"
+      Version="$(var.ProductVersion)"
+      UpgradeCode="be1c20f4-9f70-5cac-83a2-2657d8e0dc82"
+      Language="1033"
+      Scope="perMachine"
+      Compressed="yes">
+    <SummaryInformation Description="AI Remote Connections MCP server and Authentication window" />
+
+    <MajorUpgrade
+        DowngradeErrorMessage="A newer version of AI Remote Connections is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLDIR" Name="AI Remote Connections">
+        <Component Id="McpExe" Guid="*">
+          <File Id="McpExeFile" Source="remote-connections.exe" KeyPath="yes" />
+        </Component>
+        <Component Id="AuthExe" Guid="*">
+          <File Id="AuthExeFile" Source="authentication.exe" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="AI Remote Connections">
+        <Component Id="StartMenuShortcut" Guid="*">
+          <Shortcut
+              Id="AuthShortcut"
+              Name="AI Remote Connections"
+              Description="Open the Authentication window"
+              Target="[#AuthExeFile]"
+              WorkingDirectory="INSTALLDIR"
+              Icon="AuthIcon" />
+          <RemoveFolder Id="RemoveApplicationProgramsFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+          <RegistryValue
+              Root="HKMU"
+              Key="Software\HuAbner\AIRemoteConnections"
+              Name="StartMenu"
+              Type="integer"
+              Value="1"
+              KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Icon Id="AuthIcon" SourceFile="secure.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AuthIcon" />
+    <Property Id="ARPCOMMENTS" Value="Stdio MCP server and credential window. The encrypted vault stays in AppData and is not removed on uninstall." />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <Feature Id="ProductFeature" Title="AI Remote Connections" Level="1">
+      <ComponentRef Id="McpExe" />
+      <ComponentRef Id="AuthExe" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>

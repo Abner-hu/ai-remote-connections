@@ -40,6 +40,8 @@ pending/
 
 # Local Nuitka / compiler artifacts
 *.exe
+*.msi
+*.wixpdb
 *.pdb
 *.cmd
 *.pyd
