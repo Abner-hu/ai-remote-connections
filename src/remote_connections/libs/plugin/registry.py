@@ -10,9 +10,9 @@ import json
 import logging
 from typing import Any
 
-from remote_connections.libs.paths import plugins_state_path
+from remote_connections.libs.core.paths import plugins_state_path
 from remote_connections.libs.plugin.base import ProtocolPlugin
-from remote_connections.libs.vault import VaultError
+from remote_connections.libs.vault.store import VaultError
 
 log = logging.getLogger("remote_connections.plugins")
 

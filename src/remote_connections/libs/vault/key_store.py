@@ -11,7 +11,7 @@ from typing import Protocol
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
-from remote_connections.libs.paths import dpapi_key_path, vault_meta_path
+from remote_connections.libs.core.paths import dpapi_key_path, vault_meta_path
 
 log = logging.getLogger("remote_connections")
 

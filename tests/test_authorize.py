@@ -2,24 +2,25 @@ from __future__ import annotations
 
 import json
 
-from remote_connections.libs.ai_auth import (
+from remote_connections.libs.auth.authorize import authorize
+from remote_connections.libs.auth.grants import (
     GRANT_MULTI,
     GRANT_ONCE,
-    KIND_GRANT_AND_TOTP,
-    KIND_TOTP,
-    append_history,
-    authorize,
     clear_grant,
     grant_mode_for,
     list_grants,
-    list_history,
-    list_pending_requests,
     save_grant,
+)
+from remote_connections.libs.auth.history import append_history, list_history
+from remote_connections.libs.auth.ipc import (
+    KIND_GRANT,
+    KIND_TOTP,
+    list_pending_requests,
     write_reply,
     write_request,
 )
-from remote_connections.libs.paths import grants_path, history_path, pending_dir
-from remote_connections.libs.totp import current_code, reset_totp_cache
+from remote_connections.libs.core.paths import grants_path, history_path, pending_dir
+from remote_connections.libs.auth.totp import current_code, reset_totp_cache
 
 RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
 
@@ -48,11 +49,11 @@ def test_first_request_asks_grant_then_saves_multi(isolated_vault, monkeypatch):
     def waiter(request_id: str, timeout: float):
         pending = {item["id"]: item for item in list_pending_requests()}
         req = pending[request_id]
-        assert req["kind"] == KIND_GRANT_AND_TOTP
+        assert req["kind"] == KIND_GRANT
         assert req["tool"] == "ssh_test"
         assert '"totp":' not in json.dumps(list(pending.values()))
         replies.append(request_id)
-        return {"ok": True, "grant_mode": GRANT_MULTI, "totp_ok": True, "cancelled": False}
+        return {"ok": True, "grant_mode": GRANT_MULTI, "cancelled": False}
 
     assert authorize(credential_name="lab", tool="ssh_test", host="h", username="u", waiter=waiter) is None
     assert grant_mode_for("lab") == GRANT_MULTI
@@ -66,19 +67,22 @@ def test_first_request_asks_grant_then_saves_multi(isolated_vault, monkeypatch):
     assert current_code() not in dumped
 
 
-def test_once_grant_asks_totp_each_time(isolated_vault, monkeypatch):
+def test_once_grant_is_one_session_without_totp(isolated_vault, monkeypatch):
     _enroll(monkeypatch)
-    save_grant("lab", GRANT_ONCE)
     kinds = []
 
     def waiter(request_id: str, timeout: float):
         pending = {item["id"]: item for item in list_pending_requests()}
         kinds.append(pending[request_id]["kind"])
-        return {"ok": True, "grant_mode": GRANT_ONCE, "totp_ok": True, "cancelled": False}
+        return {"ok": True, "grant_mode": GRANT_ONCE, "cancelled": False}
 
     assert authorize(credential_name="lab", tool="ssh_test", waiter=waiter) is None
+    assert grant_mode_for("lab") == GRANT_ONCE
     assert authorize(credential_name="lab", tool="ssh_test", waiter=waiter) is None
-    assert kinds == [KIND_TOTP, KIND_TOTP]
+    assert kinds == [KIND_GRANT, KIND_GRANT]
+    history = list_history()
+    assert history[0]["result"] == "allowed"
+    assert history[0]["grant_mode"] == GRANT_ONCE
 
 
 def test_clear_grant_turns_off_multi_use(isolated_vault, monkeypatch):
@@ -92,10 +96,10 @@ def test_clear_grant_turns_off_multi_use(isolated_vault, monkeypatch):
     def waiter(request_id: str, timeout: float):
         pending = {item["id"]: item for item in list_pending_requests()}
         kinds.append(pending[request_id]["kind"])
-        return {"ok": True, "grant_mode": GRANT_ONCE, "totp_ok": True, "cancelled": False}
+        return {"ok": True, "grant_mode": GRANT_ONCE, "cancelled": False}
 
     assert authorize(credential_name="lab", tool="ssh_test", waiter=waiter) is None
-    assert kinds == [KIND_GRANT_AND_TOTP]
+    assert kinds == [KIND_GRANT]
     grants_text = grants_path().read_text(encoding="utf-8")
     assert RFC_SECRET not in grants_text
 
@@ -104,7 +108,7 @@ def test_denied_and_timeout_and_reply_have_no_totp_digits(isolated_vault, monkey
     _enroll(monkeypatch)
 
     def deny(_request_id: str, _timeout: float):
-        return {"ok": False, "cancelled": True, "totp_ok": False}
+        return {"ok": False, "cancelled": True}
 
     prompt = authorize(credential_name="lab", tool="ssh_test", waiter=deny)
     assert prompt is not None

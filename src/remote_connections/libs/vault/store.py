@@ -5,17 +5,16 @@ from __future__ import annotations
 import json
 import logging
 import re
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from remote_connections.libs.audit import record_event
-from remote_connections.libs.endpoint import resolve_endpoint
-from remote_connections.libs.key_store import KeyStore, default_key_store
-from remote_connections.libs.paths import vault_meta_path, vault_path
-from remote_connections.libs.redact import public_credential
+from remote_connections.libs.core.audit import record_event, utc_now
+from remote_connections.libs.core.endpoint import resolve_endpoint
+from remote_connections.libs.core.paths import vault_meta_path, vault_path
+from remote_connections.libs.core.redact import public_credential
+from remote_connections.libs.vault.key_store import KeyStore, default_key_store
 
 log = logging.getLogger("remote_connections")
 
@@ -25,10 +24,6 @@ VAULT_VERSION = 1
 
 class VaultError(Exception):
     """User-facing vault error. Messages must not contain secret values."""
-
-
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
 class Vault:
@@ -98,7 +93,7 @@ class Vault:
             private_key=private_key,
             private_key_path=private_key_path,
             passphrase=passphrase,
-            created_at=_utc_now(),
+            created_at=utc_now(),
         )
         records[name] = record
         self._save(records)
@@ -163,7 +158,7 @@ class Vault:
             record["passphrase"] = passphrase
         _validate_auth(record["password"], record["private_key"])
         record["auth_type"] = "key" if record["private_key"] else "password"
-        record["updated_at"] = _utc_now()
+        record["updated_at"] = utc_now()
         records[name] = record
         self._save(records)
         public = public_credential(record)

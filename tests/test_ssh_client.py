@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from remote_connections.libs.redact import looks_like_private_key, redact_text
-from remote_connections.libs.ssh_ops import SshError, _assert_safe_remote_path
+from remote_connections.libs.core.redact import looks_like_private_key, redact_text
+from remote_connections.libs.protocols.ssh_client import SshError, _assert_safe_remote_path
 
 
 @pytest.mark.parametrize(

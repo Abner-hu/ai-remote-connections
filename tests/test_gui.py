@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from remote_connections.libs.credential_ops import (
+from remote_connections.libs.vault.credentials import (
     KEY_TABLE_HEADERS,
     PASSWORD_TABLE_HEADERS,
     SECRET_MASK,
@@ -16,7 +16,7 @@ from remote_connections.libs.credential_ops import (
     save_credential,
     table_rows,
 )
-from remote_connections.libs.vault import Vault, VaultError
+from remote_connections.libs.vault.store import Vault, VaultError
 
 
 SECRET = "gui-secret-password-xyz"
@@ -113,7 +113,7 @@ def test_password_and_key_tabs_mask_secrets(isolated_vault, tmp_path):
 
 def test_gui_module_does_not_import_mcp_or_paramiko():
     script = (
-        "import sys; import remote_connections.libs.credential_gui; "
+        "import sys; import remote_connections.libs.gui.window; "
         "bad=[n for n in sys.modules if n=='mcp' or n.startswith('mcp.') "
         "or n=='mcp_types' or n=='paramiko' or n.startswith('paramiko.')]; "
         "raise SystemExit(0 if not bad else 'imported '+','.join(sorted(bad)))"
@@ -133,7 +133,7 @@ def test_qt_tabs_mask_secrets_and_list_plugins(isolated_vault, monkeypatch):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication, QCheckBox
 
-    from remote_connections.libs.credential_gui import CredentialWindow
+    from remote_connections.libs.gui.window import CredentialWindow
 
     app = QApplication.instance() or QApplication(["linux-mcp-test"])
     vault = Vault()
@@ -172,10 +172,12 @@ def test_qt_tabs_mask_secrets_and_list_plugins(isolated_vault, monkeypatch):
 def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monkeypatch):
     pytest.importorskip("PySide6.QtWidgets")
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
-    from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
+    from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QPushButton
 
-    from remote_connections.libs.ai_auth import GRANT_MULTI, GRANT_ONCE, append_history, grant_mode_for, save_grant
-    from remote_connections.libs.credential_gui import GrantDialog, CredentialWindow
+    from remote_connections.libs.auth.grants import GRANT_MULTI, GRANT_ONCE, grant_mode_for, save_grant
+    from remote_connections.libs.auth.history import append_history
+    from remote_connections.libs.gui.dialogs import GrantDialog
+    from remote_connections.libs.gui.window import CredentialWindow
 
     app = QApplication.instance() or QApplication(["linux-mcp-test"])
     vault = Vault()
@@ -212,7 +214,7 @@ def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monk
     assert isinstance(button, QPushButton)
     assert button.text() == "关闭多次使用"
     monkeypatch.setattr(
-        "remote_connections.libs.credential_gui.QMessageBox.question",
+        "remote_connections.libs.gui.window.QMessageBox.question",
         lambda *args, **kwargs: QMessageBox.StandardButton.Yes,
     )
     button.click()
@@ -226,8 +228,77 @@ def test_connection_tab_lists_history_and_revokes_multi_use(isolated_vault, monk
     assert dialog.once_btn.text() == "一次性"
     assert dialog.multi_btn.text() == "多次使用"
     assert dialog.deny_btn.text() == "拒绝"
+    caption = "\n".join(widget.text() for widget in dialog.findChildren(QLabel))
+    assert "仅本次连接" in caption
+    assert "TOTP" not in caption
     window.close()
     dialog.close()
+    app.processEvents()
+
+
+def test_grant_choice_writes_reply_without_totp_prompt(isolated_vault, monkeypatch):
+    pytest.importorskip("PySide6.QtWidgets")
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication, QDialog
+
+    import remote_connections.libs.gui.window as gui_mod
+    import remote_connections.libs.gui.dialogs as dialogs_mod
+    from remote_connections.libs.auth.grants import GRANT_ONCE
+    from remote_connections.libs.auth.ipc import KIND_GRANT, KIND_TOTP, write_request
+    from remote_connections.libs.core.paths import pending_dir
+    from remote_connections.libs.gui.dialogs import GrantDialog
+    from remote_connections.libs.gui.window import CredentialWindow
+
+    assert not hasattr(gui_mod, "TotpPromptDialog")
+    assert not hasattr(dialogs_mod, "TotpPromptDialog")
+
+    class AcceptOnce(GrantDialog):
+        def exec(self):  # noqa: A003
+            self.grant_mode = GRANT_ONCE
+            return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(gui_mod, "GrantDialog", AcceptOnce)
+    app = QApplication.instance() or QApplication(["linux-mcp-test"])
+    window = CredentialWindow(vault=Vault())
+    request_id = write_request(
+        kind=KIND_GRANT, credential_name="lab", tool="ssh_test", host="h", username="u"
+    )
+    window._answer_request(
+        {
+            "id": request_id,
+            "kind": KIND_GRANT,
+            "credential_name": "lab",
+            "tool": "ssh_test",
+            "host": "h",
+            "username": "u",
+        }
+    )
+    reply = json.loads((pending_dir() / f"{request_id}.rep.json").read_text(encoding="utf-8"))
+    assert reply["ok"] is True
+    assert reply["grant_mode"] == GRANT_ONCE
+    assert reply.get("cancelled") is False
+    assert reply.get("totp_ok") is False
+    dumped = json.dumps(reply)
+    assert "123456" not in dumped
+    assert '"totp":' not in dumped
+
+    legacy_id = write_request(
+        kind=KIND_TOTP, credential_name="lab", tool="ssh_test", host="h", username="u"
+    )
+    window._answer_request(
+        {
+            "id": legacy_id,
+            "kind": KIND_TOTP,
+            "credential_name": "lab",
+            "tool": "ssh_test",
+            "host": "h",
+            "username": "u",
+        }
+    )
+    legacy = json.loads((pending_dir() / f"{legacy_id}.rep.json").read_text(encoding="utf-8"))
+    assert legacy["ok"] is True
+    assert legacy["grant_mode"] == GRANT_ONCE
+    window.close()
     app.processEvents()
 
 
@@ -238,7 +309,7 @@ def test_showing_main_window_closes_onefile_splash(isolated_vault, monkeypatch, 
 
     from PySide6.QtWidgets import QApplication
 
-    from remote_connections.libs.credential_gui import CredentialWindow, _bring_to_front
+    from remote_connections.libs.gui.window import CredentialWindow, _bring_to_front
 
     monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setenv("NUITKA_ONEFILE_PARENT", "99")

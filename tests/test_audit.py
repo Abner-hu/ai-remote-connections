@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from remote_connections.libs.audit import record_event, _rotate_if_needed
-from remote_connections.libs.paths import ops_log_path
-from remote_connections.libs.vault import Vault
+from remote_connections.libs.core.audit import record_event, _rotate_if_needed
+from remote_connections.libs.core.paths import ops_log_path
+from remote_connections.libs.vault.store import Vault
 
 
 SECRET = "audit-secret-password-xyz"

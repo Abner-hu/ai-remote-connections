@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 
 from remote_connections import load_remote_connections
-from remote_connections.libs.vault import Vault
+from remote_connections.libs.vault.store import Vault
 
 cli_main = load_remote_connections().run_cli
 

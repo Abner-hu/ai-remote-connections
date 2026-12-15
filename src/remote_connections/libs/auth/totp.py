@@ -12,9 +12,9 @@ import time
 from typing import Any
 from urllib.parse import quote
 
-from remote_connections.libs.audit import record_event
+from remote_connections.libs.core.audit import record_event
 from remote_connections import PRODUCT_NAME
-from remote_connections.libs.paths import totp_secret_path
+from remote_connections.libs.core.paths import totp_secret_path
 
 PERIOD_SECONDS = 30
 CODE_DIGITS = 6

@@ -1,0 +1,8 @@
+# Merge this table into %USERPROFILE%\.codex\config.toml after installing the MSI.
+# Do not put passwords, keys, or passphrases in this file.
+
+[mcp_servers.remote-connections]
+command = "C:\\Program Files\\AI Remote Connections\\remote-connections.exe"
+args = []
+startup_timeout_sec = 60
+tool_timeout_sec = 90

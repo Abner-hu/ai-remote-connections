@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from remote_connections.libs.key_store import PassphraseKeyStore, reset_key_store_cache
-from remote_connections.libs.redact import public_credential
-from remote_connections.libs.vault import Vault, VaultError
+from remote_connections.libs.vault.key_store import PassphraseKeyStore, reset_key_store_cache
+from remote_connections.libs.core.redact import public_credential
+from remote_connections.libs.vault.store import Vault, VaultError
 
 
 SECRET = "super-secret-password-xyz"

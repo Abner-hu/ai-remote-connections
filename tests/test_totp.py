@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from remote_connections.libs.paths import ops_log_path
-from remote_connections.libs.totp import (
+from remote_connections.libs.core.paths import ops_log_path
+from remote_connections.libs.auth.totp import (
     InvalidTotp,
     begin_enroll,
     confirm_enroll,
@@ -85,7 +85,7 @@ def test_gate_not_enrolled_prompts():
 
 def test_gate_missing_and_invalid_and_valid(isolated_vault, monkeypatch):
     monkeypatch.setenv("LINUX_MCP_TOTP_SECRET", RFC_SECRET)
-    from remote_connections.libs.totp import reset_totp_cache
+    from remote_connections.libs.auth.totp import reset_totp_cache
 
     reset_totp_cache()
     prompt = gate_totp(None, credential_name="titan")
@@ -98,7 +98,7 @@ def test_gate_missing_and_invalid_and_valid(isolated_vault, monkeypatch):
 
 def test_totp_not_written_to_ops_log(isolated_vault, monkeypatch):
     monkeypatch.setenv("LINUX_MCP_TOTP_SECRET", RFC_SECRET)
-    from remote_connections.libs.totp import reset_totp_cache
+    from remote_connections.libs.auth.totp import reset_totp_cache
 
     reset_totp_cache()
     code = current_code()

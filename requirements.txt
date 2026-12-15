@@ -2,4 +2,5 @@ mcp>=2.0,<3
 paramiko>=3.4
 cryptography>=43
 keyring>=25
-pywin32>=306
+qrcode>=7.4
+pywin32>=306; sys_platform == 'win32'

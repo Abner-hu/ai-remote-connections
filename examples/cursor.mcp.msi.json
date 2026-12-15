@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "remote-connections": {
+      "command": "C:\\Program Files\\AI Remote Connections\\remote-connections.exe",
+      "args": []
+    }
+  }
+}

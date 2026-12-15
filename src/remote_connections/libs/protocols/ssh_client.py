@@ -1,4 +1,4 @@
-"""SSH operations against Linux hosts using vault credentials. Never logs secrets."""
+"""SSH client for Linux hosts using vault credentials. Never logs secrets."""
 
 from __future__ import annotations
 
@@ -10,9 +10,10 @@ from typing import Any
 import paramiko
 from paramiko.ssh_exception import SSHException
 
-from remote_connections.libs.audit import record_event
-from remote_connections.libs.paths import known_hosts_path
-from remote_connections.libs.redact import looks_like_private_key, redact_text, secrets_from_record
+from remote_connections.libs.core.audit import record_event
+from remote_connections.libs.core.paths import known_hosts_path
+from remote_connections.libs.core.redact import looks_like_private_key, redact_text, secrets_from_record
+from remote_connections.libs.plugin.base import ProtocolError
 
 log = logging.getLogger("remote_connections")
 
@@ -44,7 +45,7 @@ BLOCKED_BASENAMES = frozenset(
 ALLOWED_SSH_BASENAMES = frozenset({"authorized_keys", "known_hosts", "config", "config.d"})
 
 
-class SshError(Exception):
+class SshError(ProtocolError):
     """User-facing SSH error. Messages must not contain secret values."""
 
 
