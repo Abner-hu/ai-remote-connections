@@ -12,7 +12,7 @@ from mcp_types import ToolAnnotations
 from remote_connections import GUI_EXE_NAME, GUI_NAME, MCP_SERVER_ID, PRODUCT_NAME, __version__
 from remote_connections.libs.plugin.host import get_vault, raise_tool
 from remote_connections.libs.plugin.registry import iter_enabled, list_plugin_states, set_plugin_enabled
-from remote_connections.libs.totp import CODE_DIGITS, PERIOD_SECONDS, is_enrolled
+from remote_connections.libs.auth.totp import CODE_DIGITS, PERIOD_SECONDS, is_enrolled
 
 log = logging.getLogger("remote_connections")
 

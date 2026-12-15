@@ -10,7 +10,7 @@ from remote_connections import (
     MCP_SERVER_ID,
     PRODUCT_NAME,
 )
-from remote_connections.libs.server import INSTRUCTIONS, create_server
+from remote_connections.libs.mcp_server import INSTRUCTIONS, create_server
 
 ROOT = Path(__file__).resolve().parents[1]
 

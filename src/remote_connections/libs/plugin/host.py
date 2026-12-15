@@ -7,11 +7,10 @@ from typing import Any
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from remote_connections.libs.ai_auth import authorize
+from remote_connections.libs.auth.authorize import authorize
+from remote_connections.libs.auth.totp import InvalidTotp
 from remote_connections.libs.plugin.base import ProtocolError
-from remote_connections.libs.ssh_ops import SshError
-from remote_connections.libs.totp import InvalidTotp
-from remote_connections.libs.vault import Vault, VaultError
+from remote_connections.libs.vault.store import Vault, VaultError
 
 log = logging.getLogger("remote_connections")
 
@@ -23,7 +22,7 @@ def get_vault() -> Vault:
 def raise_tool(exc: BaseException) -> None:
     if isinstance(exc, InvalidTotp):
         raise ToolError(str(exc)) from None
-    if isinstance(exc, (VaultError, SshError, ProtocolError, ToolError)):
+    if isinstance(exc, (VaultError, ProtocolError, ToolError)):
         raise ToolError(str(exc)) from None
     log.exception("Internal error")
     raise ToolError(f"Internal error: {type(exc).__name__}") from None

@@ -29,27 +29,40 @@ pytest
 Run as an MCP stdio server (the host should launch this; it waits on stdin):
 
 ```powershell
-python -m linux_mcp_manager
+python -m remote_connections
 ```
 
-Package layout: `remote-connections.py` and `authentication.py` are the process entries. Everything else is under `libs/` (plugin framework in `libs/plugin/`). `plugins/` holds only protocol implementations (SSH, Telnet).
+Package layout (`src/remote_connections/`):
+
+| Path | Contents |
+| --- | --- |
+| `remote-connections.py`, `__main__.py` | MCP server / CLI entry |
+| `authentication.py` | Authentication window entry |
+| `libs/core/` | Data paths, ops log, redaction, endpoint parsing, onefile splash |
+| `libs/vault/` | Encrypted vault (`store.py`), master key (`key_store.py`), credential form helpers (`credentials.py`) |
+| `libs/auth/` | TOTP (`totp.py`), AI grants (`grants.py`), history (`history.py`), GUI ↔ MCP files (`ipc.py`), the decision (`authorize.py`) |
+| `libs/gui/` | Qt window (`window.py`) and dialogs (`dialogs.py`) |
+| `libs/protocols/` | SSH and Telnet clients (`ssh_client.py`, `telnet_client.py`) |
+| `libs/plugin/` | Plugin framework: base class, registry, tool host |
+| `libs/mcp_server.py` | Builds the MCP server and core tools |
+| `plugins/` | Protocol plugins only; each registers MCP tools (SSH, Telnet) |
 
 ## Credential vault
 
-Secrets are **not** stored in this repo, in `mcp.json`, or in Codex `config.toml`. The on-disk vault folder stays `%APPDATA%\linux-mcp-manager\` so existing credentials keep working.
+Secrets are **not** stored in this repo, in `mcp.json`, or in Codex `config.toml`. Local data lives in `%APPDATA%\remote-connections\` (override with `LINUX_MCP_DATA_DIR`).
 
 | Piece | Where |
 | --- | --- |
-| Encrypted vault file | `%APPDATA%\linux-mcp-manager\credentials.vault` (Fernet/AES; passwords and keys are never stored as plaintext) |
-| Ops log (commands + results, no secrets) | `%APPDATA%\linux-mcp-manager\ops.log` |
-| Host keys | `%APPDATA%\linux-mcp-manager\known_hosts` |
-| Master key (default) | Windows Credential Manager (`linux-mcp-manager` / `vault-key`) |
-| Master key fallback | DPAPI-protected `%APPDATA%\linux-mcp-manager\master.key.dpapi` |
-| TOTP secret | Windows Credential Manager (`linux-mcp-manager` / `totp-secret`), else `%APPDATA%\linux-mcp-manager\totp.secret` |
-| Plugin enable/disable | `%APPDATA%\linux-mcp-manager\plugins.json` (no secrets) |
-| AI grants (one-time / multi-use) | `%APPDATA%\linux-mcp-manager\grants.json` (modes only, no TOTP) |
-| AI connection history | `%APPDATA%\linux-mcp-manager\ai-history.jsonl` (host/user/tool/result, no secrets) |
-| GUI ↔ MCP pending prompts | `%APPDATA%\linux-mcp-manager\pending\` (`*.req.json` / `*.rep.json`; never TOTP digits) |
+| Encrypted vault file | `%APPDATA%\remote-connections\credentials.vault` (Fernet/AES; passwords and keys are never stored as plaintext) |
+| Ops log (commands + results, no secrets) | `%APPDATA%\remote-connections\ops.log` |
+| Host keys | `%APPDATA%\remote-connections\known_hosts` |
+| Master key (default) | Windows Credential Manager (`remote-connections` / `vault-key`) |
+| Master key fallback | DPAPI-protected `%APPDATA%\remote-connections\master.key.dpapi` |
+| TOTP secret | Windows Credential Manager (`remote-connections` / `totp-secret`), else `%APPDATA%\remote-connections\totp.secret` |
+| Plugin enable/disable | `%APPDATA%\remote-connections\plugins.json` (no secrets) |
+| AI grants (one-time / multi-use) | `%APPDATA%\remote-connections\grants.json` (modes only, no TOTP) |
+| AI connection history | `%APPDATA%\remote-connections\ai-history.jsonl` (host/user/tool/result, no secrets) |
+| GUI ↔ MCP pending prompts | `%APPDATA%\remote-connections\pending\` (`*.req.json` / `*.rep.json`; never TOTP digits) |
 
 Optional: set **`LINUX_MCP_VAULT_PASSPHRASE`** in your **Windows user environment** if you want a passphrase you control. Do **not** put it in Cursor or Codex MCP config.
 
@@ -67,10 +80,10 @@ $env:LINUX_MCP_DATA_DIR = "C:\Users\<you>\AppData\Local\Temp\linux-mcp-dev"
 
 ```powershell
 pip install -e ".[gui]"
-python -m linux_mcp_manager.authentication
+python -m remote_connections.authentication
 ```
 
-After Nuitka, **double-click** `dist\authentication.exe`. A splash may appear while the onefile build unpacks; it is closed as soon as the TOTP or main window is ready so only that window stays. If startup fails, a message box is shown and a log is written to `%APPDATA%\linux-mcp-manager\gui-crash.log` (no secrets).
+After Nuitka, **double-click** `dist\authentication.exe`. A splash may appear while the onefile build unpacks; it is closed as soon as the TOTP or main window is ready so only that window stays. If startup fails, a message box is shown and a log is written to `%APPDATA%\remote-connections\gui-crash.log` (no secrets).
 
 `dist\remote-connections.exe` is the stdio MCP server. Double-clicking it looks like nothing happens — that is expected; an AI client must launch it.
 
@@ -89,7 +102,7 @@ After unlock the window has four tabs:
 | **插件** | 插件, 协议, 已启用, 说明 | Enable/disable **SSH** and **Telnet** (same load path). Restart the MCP server after a change |
 | **连接** | 授权: 凭据, 授权, 更新时间, 操作. History: 时间, 凭据, 主机, 用户, 操作, 授权, 结果 | No passwords, keys, or TOTP. **关闭多次使用** turns off skip for that credential |
 
-Add dialogs still ask for a short **名称** (vault key used by MCP as `credential_name`). 网址 can be `ssh://192.168.65.100:22`, `telnet://host:23`, or a website URL. That writes the same encrypted vault the MCP server uses (`%APPDATA%\linux-mcp-manager\`).
+Add dialogs still ask for a short **名称** (vault key used by MCP as `credential_name`). 网址 can be `ssh://192.168.65.100:22`, `telnet://host:23`, or a website URL. That writes the same encrypted vault the MCP server uses (`%APPDATA%\remote-connections\`).
 
 CLI (hidden prompt in your own PowerShell) still works:
 
@@ -97,16 +110,16 @@ CLI (hidden prompt in your own PowerShell) still works:
 cd C:\Projects\ai-linux-server-manager
 
 # Key auth (this machine already has %USERPROFILE%\.ssh\id_ed25519)
-.\.venv\Scripts\python.exe -m linux_mcp_manager add-credential --name lan65 --host 192.168.65.100 --username YOUR_LINUX_USER --key-path $env:USERPROFILE\.ssh\id_ed25519
+.\.venv\Scripts\python.exe -m remote_connections add-credential --name lan65 --host 192.168.65.100 --username YOUR_LINUX_USER --key-path $env:USERPROFILE\.ssh\id_ed25519
 
 # Or password auth (the prompt hides what you type)
-.\.venv\Scripts\python.exe -m linux_mcp_manager add-credential --name lan65 --host 192.168.65.100 --username YOUR_LINUX_USER
+.\.venv\Scripts\python.exe -m remote_connections add-credential --name lan65 --host 192.168.65.100 --username YOUR_LINUX_USER
 ```
 
 Replace `YOUR_LINUX_USER` with the Linux login (`root`, `ubuntu`, …). Then:
 
 ```powershell
-.\.venv\Scripts\python.exe -m linux_mcp_manager list-credentials
+.\.venv\Scripts\python.exe -m remote_connections list-credentials
 ```
 
 Cursor can also call the MCP tool `credentials_add` after this server is enabled in MCP settings. Same fields; still do not put the password in chat.
@@ -162,7 +175,7 @@ Merge a table into `%USERPROFILE%\.codex\config.toml` (or a trusted project `.co
 ```toml
 [mcp_servers.remote-connections]
 command = "C:\\Projects\\ai-linux-server-manager\\.venv\\Scripts\\python.exe"
-args = ["-m", "linux_mcp_manager"]
+args = ["-m", "remote_connections"]
 startup_timeout_sec = 30
 tool_timeout_sec = 90
 ```
@@ -252,7 +265,7 @@ msiexec /i dist\AI-Remote-Connections-0.1.0.msi /qn
 msiexec /x dist\AI-Remote-Connections-0.1.0.msi /qn
 ```
 
-Or use **Apps and Features**. Uninstall removes Program Files and the Start Menu shortcut for `authentication.exe`. It does **not** delete the user vault (`%APPDATA%\linux-mcp-manager` or `%APPDATA%\remote-connections`), `ops.log`, TOTP enrollment, or grants.
+Or use **Apps and Features**. Uninstall removes Program Files and the Start Menu shortcut for `authentication.exe`. It does **not** delete the user vault (`%APPDATA%\remote-connections`), `ops.log`, TOTP enrollment, or grants.
 
 Point Cursor at the installed MCP exe (`examples/cursor.mcp.msi.json`):
 
@@ -304,7 +317,7 @@ There is **no** on-screen rotating code. Enrollment and later unlock use **Googl
 
 | Rule | Behavior |
 | --- | --- |
-| Add TOTP (first GUI launch) | Show a large QR (`otpauth://totp/...`). Scan it in Google Authenticator, then type one TOTP to confirm. The secret is stored in Windows Credential Manager (`totp-secret`) or `%APPDATA%\linux-mcp-manager\totp.secret`. |
+| Add TOTP (first GUI launch) | Show a large QR (`otpauth://totp/...`). Scan it in Google Authenticator, then type one TOTP to confirm. The secret is stored in Windows Credential Manager (`totp-secret`) or `%APPDATA%\remote-connections\totp.secret`. |
 | Later GUI launches | Type the current TOTP to unlock the credential table. |
 | First AI request for a credential | The **Authentication** window pops **一次性** vs **多次使用**. That choice is consent; there is no second TOTP prompt. Chat `totp` arguments are ignored. |
 | 一次性 | That one connection proceeds. The next AI call asks 一次性 vs 多次使用 again. |
@@ -318,5 +331,5 @@ There is **no** on-screen rotating code. Enrollment and later unlock use **Googl
 - Use this only against hosts you are authorized to manage.
 - `linux_read_file` refuses `/etc/shadow`, sudoers, and private key material.
 - Stored secret strings are redacted if they appear in command output.
-- Logs go to **stderr** so they cannot corrupt the stdio MCP stream. The durable ops log is `%APPDATA%\linux-mcp-manager\ops.log` (no passwords, keys, or TOTP codes).
-- Do not commit `%APPDATA%\linux-mcp-manager\` or any `.vault` / key files.
+- Logs go to **stderr** so they cannot corrupt the stdio MCP stream. The durable ops log is `%APPDATA%\remote-connections\ops.log` (no passwords, keys, or TOTP codes).
+- Do not commit `%APPDATA%\remote-connections\` or any `.vault` / key files.

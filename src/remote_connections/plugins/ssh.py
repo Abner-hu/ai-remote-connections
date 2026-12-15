@@ -21,7 +21,7 @@ class SshPlugin(ProtocolPlugin):
         from mcp_types import ToolAnnotations
 
         from remote_connections.libs.plugin.host import gated_record, raise_tool
-        from remote_connections.libs.ssh_ops import (
+        from remote_connections.libs.protocols.ssh_client import (
             disk_usage,
             list_processes,
             list_services,

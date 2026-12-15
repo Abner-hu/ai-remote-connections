@@ -4,29 +4,9 @@ from __future__ import annotations
 
 import os
 import sys
-import tempfile
 import traceback
-from pathlib import Path
 
-
-def dismiss_onefile_splash() -> None:
-    """Close Nuitka's onefile splash so it does not stay over the Qt window.
-
-    Nuitka keeps the splash until this temp file is deleted. Safe to call more
-    than once and when not running as a onefile build.
-    """
-    raw = os.environ.get("NUITKA_ONEFILE_PARENT", "").strip()
-    if not raw:
-        return
-    try:
-        parent = int(raw)
-    except ValueError:
-        return
-    path = Path(tempfile.gettempdir()) / f"onefile_{parent}_splash_feedback.tmp"
-    try:
-        path.unlink(missing_ok=True)
-    except OSError:
-        pass
+from remote_connections.libs.core.splash import dismiss_onefile_splash
 
 
 def _native_error(title: str, message: str) -> None:
@@ -43,7 +23,7 @@ def _native_error(title: str, message: str) -> None:
 
 def main() -> None:
     try:
-        from remote_connections.libs.credential_gui import main as gui_main
+        from remote_connections.libs.gui.window import main as gui_main
 
         dismiss_onefile_splash()
         gui_main()
@@ -52,7 +32,7 @@ def main() -> None:
     except Exception as extra:  # noqa: BLE001
         text = f"{type(extra).__name__}: {extra}\n\n{traceback.format_exc()}"
         try:
-            from remote_connections.libs.paths import gui_crash_log_path
+            from remote_connections.libs.core.paths import gui_crash_log_path
 
             path = gui_crash_log_path()
             path.parent.mkdir(parents=True, exist_ok=True)

@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from remote_connections.libs.paths import ops_log_path
-from remote_connections.libs.redact import SECRET_FIELD_NAMES, looks_like_private_key, strip_secret_assignments
+from remote_connections.libs.core.paths import ops_log_path
+from remote_connections.libs.core.redact import SECRET_FIELD_NAMES, looks_like_private_key, strip_secret_assignments
 
 _LOCK = threading.Lock()
 MAX_FILE_BYTES = 1_048_576
@@ -17,9 +17,13 @@ BACKUP_COUNT = 2
 MAX_FIELD_CHARS = 4_000
 
 
+def utc_now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
 def record_event(source: str, action: str, **fields: Any) -> None:
     payload = {
-        "ts": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "ts": utc_now(),
         "source": source,
         "action": action,
     }

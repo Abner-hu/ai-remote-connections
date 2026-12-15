@@ -2,24 +2,25 @@ from __future__ import annotations
 
 import json
 
-from remote_connections.libs.ai_auth import (
+from remote_connections.libs.auth.authorize import authorize
+from remote_connections.libs.auth.grants import (
     GRANT_MULTI,
     GRANT_ONCE,
-    KIND_GRANT,
-    KIND_TOTP,
-    append_history,
-    authorize,
     clear_grant,
     grant_mode_for,
     list_grants,
-    list_history,
-    list_pending_requests,
     save_grant,
+)
+from remote_connections.libs.auth.history import append_history, list_history
+from remote_connections.libs.auth.ipc import (
+    KIND_GRANT,
+    KIND_TOTP,
+    list_pending_requests,
     write_reply,
     write_request,
 )
-from remote_connections.libs.paths import grants_path, history_path, pending_dir
-from remote_connections.libs.totp import current_code, reset_totp_cache
+from remote_connections.libs.core.paths import grants_path, history_path, pending_dir
+from remote_connections.libs.auth.totp import current_code, reset_totp_cache
 
 RFC_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
 

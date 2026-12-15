@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from remote_connections.libs.key_store import reset_key_store_cache
-from remote_connections.libs.totp import reset_totp_cache
+from remote_connections.libs.vault.key_store import reset_key_store_cache
+from remote_connections.libs.auth.totp import reset_totp_cache
 
 
 @pytest.fixture(autouse=True)
